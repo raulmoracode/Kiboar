@@ -56,6 +56,23 @@ describe("the product card", () => {
     expect(container.querySelectorAll("a")).toHaveLength(1);
   });
 
+  it("shows soon re-stock instead of sold out when the metadata says so", () => {
+    render(
+      <ProductCard
+        product={{
+          ...product,
+          metadata: { restock_status: "soon" },
+          variants: [soldOut],
+        }}
+        onOpen={() => {}}
+      />,
+    );
+
+    const badge = screen.getByText("Soon re-stock");
+    expect(badge.className).toContain("text-orange-300");
+    expect(screen.queryByText("Sold out")).toBeNull();
+  });
+
   it("does not mark a product with stock as sold out", () => {
     render(
       <ProductCard

@@ -13,8 +13,9 @@ staff that uses the Admin API.
 catalogue is seeded into PostgreSQL and both the storefront and the POS read
 the published products and their photos from the Store API. The admin **Sales**
 page and the POS sales screen read one register with the channel and the POS
-payment method. The POS completes cash sales; the storefront keeps a demo bag in
-the browser. There is no online Medusa cart, checkout, account or search yet.
+payment method. The POS completes cash sales; the storefront keeps a client-side
+bag and a checkout shell. There is no online Medusa cart, payment, order, account
+or search yet.
 
 ## Requirements
 
@@ -180,7 +181,8 @@ missing, the register falls back to the Stripe provider id and then to `other`.
 ## What is not here
 
 - No online Medusa cart, checkout, customer accounts or search. The storefront
-  bag is stored in `localStorage` under a versioned key and survives a reload.
+  bag is stored in `localStorage` under a versioned key and survives a reload;
+  the checkout screen is a shell and does not place an order.
   The POS completes cash sales; the Stripe QR is still pending.
 - No payment provider beyond the system provider the seed registers, and no
   shipping rates beyond the seeded free store pickup.

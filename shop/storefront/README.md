@@ -5,12 +5,14 @@ The customer-facing shop, served under `/shop`. It is a separate app from
 `@kiboar/vite-config` and `@kiboar/tsconfig` from `packages/`, not pages or
 components.
 
-**Status: catalogue, product pages and a demo bag.** It lists the products
+**Status: catalogue, product pages, a client-side bag and a checkout shell.**
+It lists the products
 published in Medusa as vertical cards with a photo, the name and the price. The
 catalogue loads in pages, prices follow the Medusa region when one exists, a
 failed request can be retried, and each card opens a page for that board with a
-gallery of every photo. The bag survives a reload. There is no checkout, account
-or search yet.
+gallery of every photo. The bag survives a reload. The checkout screen is a UI
+shell: it does not create a Medusa cart, take payment or place an order yet.
+There is no account or search.
 
 ## Product pages
 
@@ -44,7 +46,8 @@ reload or a shared link. Moving to a path is a routing decision for the host.
 The catalogue reads the Store API `count` and loads twelve products at a time;
 `Load more` appends the next page. A failed catalogue or product request offers
 `Try again` without reloading the page. A board whose variants are all sold out
-carries a **Sold out** badge next to its name.
+carries a **Sold out** badge next to its name, or **Soon re-stock** in orange
+when the product metadata says `restock_status: "soon"`.
 
 The footer links to the shop, the public documentation, the library, the licence,
 GitHub, the Studio source and the keyboard-files readme. Shipping, returns,
@@ -53,7 +56,10 @@ warranty and legal pages are not published yet; they need the owner's copy.
 At boot the storefront reads `/store/regions`. If `VITE_REGION_ID` is set, it
 uses that region; otherwise it uses the first published one. The region
 `currency_code` selects the price and formats it with the browser locale. With
-no regions, it falls back to the currency of the product prices.
+no regions, it falls back to the currency of the product prices. When Medusa
+returns `calculated_price.original_amount` above `calculated_amount` (a price
+list or sale), the card, the product page and the bag show the original struck
+through in lime and the sale price beside it.
 
 ## Bag
 
@@ -61,9 +67,10 @@ The `Bag` control in the top bar opens a drawer on the right; on phones it is a
 bottom sheet. Each line has the product photo and name (both link back to the
 product), a quantity stepper and the line total. The `−` stops at 1; the red
 trash button removes the whole line, whatever the quantity.
-The footer shows the subtotal and a disabled `Checkout` button, because the
-checkout is not connected. When the bag is empty, `Browse boards` closes it and
-returns to the catalogue.
+The footer shows the subtotal and a `Checkout` button that opens `?checkout=1`.
+The checkout screen repeats the summary and shows the contact, delivery and
+payment sections; payment is not connected and the order action stays disabled.
+When the bag is empty, `Browse boards` closes it and returns to the catalogue.
 
 Products are added from their own page, not from the card. The bag is
 **client-side only**: it does not create a Medusa cart. It is stored in
@@ -76,9 +83,11 @@ the control that opened it.
 The catalogue request asks for the computed `+variants.inventory_quantity`. A
 variant is sold out when it manages inventory, does not allow backorder and has
 no quantity left; a `null` quantity (stock not managed) stays available. A card
-shows a **Sold out** badge when every variant is sold out, and the product page
-disables the add button. The seeded stock is 100 per inventory item, so the local
-catalogue stays available.
+shows a **Sold out** badge when every variant is sold out. When the product also
+has `metadata.restock_status: "soon"`, the badge reads **Soon re-stock** in
+orange: it is still not purchasable and the add button stays disabled. The
+product page shows the same state next to the title and on the add button. The
+seeded stock is 100 per inventory item, so the local catalogue stays available.
 
 ## Photos
 

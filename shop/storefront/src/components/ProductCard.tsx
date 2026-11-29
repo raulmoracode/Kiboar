@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
-import { formatPrice, imageUrl, isVariantSoldOut, type Product, productPrice } from "../lib/api";
+import { imageUrl, isRestockSoon, isVariantSoldOut, type Product, productPrice } from "../lib/api";
+import { Price } from "./Price";
 
 export function productHref(handle: string): string {
   return `?p=${encodeURIComponent(handle)}`;
@@ -24,6 +25,7 @@ export function ProductCard({
   const Title = layout === "grid" ? "h2" : "h3";
   const variants = product.variants ?? [];
   const soldOut = variants.length > 0 && variants.every((variant) => isVariantSoldOut(variant));
+  const restockSoon = soldOut && isRestockSoon(product);
 
   return (
     <a
@@ -45,14 +47,21 @@ export function ProductCard({
             {product.title}
           </Title>
           {soldOut ? (
-            <span className="shrink-0 rounded border border-red-400/30 bg-red-500/10 px-1.5 py-0.5 text-[9px] tracking-[0.12em] text-red-300 uppercase sm:text-[10px]">
-              Sold out
+            <span
+              className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] tracking-[0.12em] uppercase sm:text-[10px] ${
+                restockSoon
+                  ? "border-orange-400/30 bg-orange-500/10 text-orange-300"
+                  : "border-red-400/30 bg-red-500/10 text-red-300"
+              }`}
+            >
+              {restockSoon ? "Soon re-stock" : "Sold out"}
             </span>
           ) : null}
         </div>
-        <p className="shrink-0 font-mono text-[11px] text-zinc-300 sm:text-[12px]">
-          {formatPrice(productPrice(product, currency))}
-        </p>
+        <Price
+          price={productPrice(product, currency)}
+          className="shrink-0 text-right text-[11px] sm:text-[12px]"
+        />
       </div>
       <div
         className={`w-full overflow-hidden ${

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   firmwareUrl,
-  formatPrice,
   getProduct,
   imageUrl,
+  isRestockSoon,
   isVariantSoldOut,
   keyboardFilesUrl,
   NotConfiguredError,
@@ -14,6 +14,7 @@ import {
 import { productSpecs } from "../lib/specs";
 import { DownloadFirmwareButton } from "./DownloadFirmwareButton";
 import { KeyboardFilesButton } from "./KeyboardFilesButton";
+import { Price } from "./Price";
 import { ProductCard } from "./ProductCard";
 import { SpecsDialog } from "./SpecsDialog";
 
@@ -217,6 +218,7 @@ export function ProductPage({
   const variant = variants.find((entry) => entry.id === variantId) ?? variants[0];
   const price = variantPrice(variant, currency);
   const soldOut = isVariantSoldOut(variant);
+  const restockSoon = soldOut && isRestockSoon(product);
   const images = (product.images ?? [])
     .map((entry) => imageUrl(entry.url))
     .filter((url): url is string => Boolean(url));
@@ -271,6 +273,17 @@ export function ProductPage({
               <h1 className="min-w-0 text-[22px] leading-tight font-medium text-zinc-100">
                 {product.title}
               </h1>
+              {soldOut ? (
+                <span
+                  className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] tracking-[0.12em] uppercase ${
+                    restockSoon
+                      ? "border-orange-400/30 bg-orange-500/10 text-orange-300"
+                      : "border-red-400/30 bg-red-500/10 text-red-300"
+                  }`}
+                >
+                  {restockSoon ? "Soon re-stock" : "Sold out"}
+                </span>
+              ) : null}
               {specs.length > 0 ? (
                 <button
                   type="button"
@@ -283,7 +296,7 @@ export function ProductPage({
                 </button>
               ) : null}
             </div>
-            <p className="shrink-0 font-mono text-[14px] text-zinc-200">{formatPrice(price)}</p>
+            <Price price={price} className="shrink-0 text-[14px]" />
           </div>
 
           {product.description ? (
@@ -321,11 +334,13 @@ export function ProductPage({
             onClick={() => variant && onAdd(product, variant)}
             className={`mt-6 h-10 w-full rounded text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300/70 sm:mt-8 ${
               soldOut
-                ? "cursor-not-allowed border border-white/10 bg-transparent text-zinc-500"
+                ? restockSoon
+                  ? "cursor-not-allowed border border-orange-400/30 bg-orange-500/10 text-orange-300"
+                  : "cursor-not-allowed border border-white/10 bg-transparent text-zinc-500"
                 : "bg-zinc-100 text-[var(--kiboar-bg)] hover:bg-lime-200 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-500"
             }`}
           >
-            {soldOut ? "Sold out" : "Add to bag"}
+            {restockSoon ? "Soon re-stock" : soldOut ? "Sold out" : "Add to bag"}
           </button>
 
           <KeyboardFilesButton url={filesUrl} prominent={soldOut} />

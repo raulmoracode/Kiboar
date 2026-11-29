@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { firmwareUrl, formatPrice, keyboardFilesUrl, type Product, variantPrice } from "../lib/api";
+import {
+  firmwareUrl,
+  formatPrice,
+  isRestockSoon,
+  keyboardFilesUrl,
+  type Product,
+  variantPrice,
+} from "../lib/api";
 
 beforeEach(() => {
   vi.stubGlobal("navigator", { language: "en-US" });
@@ -45,7 +52,25 @@ describe("storefront prices", () => {
         },
         "eur",
       ),
-    ).toEqual({ amount: 149, currency_code: "eur" });
+    ).toEqual({ amount: 149, currency_code: "eur", original_amount: null });
+  });
+
+  it("keeps the original amount from a price list", () => {
+    expect(
+      variantPrice(
+        {
+          id: "var_1",
+          title: "Standard",
+          prices: [{ amount: 200, currency_code: "eur" }],
+          calculated_price: {
+            calculated_amount: 149,
+            original_amount: 200,
+            currency_code: "eur",
+          },
+        },
+        "eur",
+      ),
+    ).toEqual({ amount: 149, currency_code: "eur", original_amount: 200 });
   });
 
   it("falls back to the variant prices", () => {
@@ -59,6 +84,28 @@ describe("storefront prices", () => {
         "eur",
       ),
     ).toEqual({ amount: 189, currency_code: "eur" });
+  });
+});
+
+const productWithRestock = (value: unknown): Product => ({
+  id: "prod_1",
+  title: "Kiboar 60% HHKB",
+  handle: "kb60-hhkb",
+  description: null,
+  thumbnail: null,
+  metadata: value === undefined ? null : { restock_status: value },
+});
+
+describe("the restock state", () => {
+  it("reads the soon flag", () => {
+    expect(isRestockSoon(productWithRestock("soon"))).toBe(true);
+    expect(isRestockSoon(productWithRestock("Soon"))).toBe(true);
+  });
+
+  it("ignores other values and a missing flag", () => {
+    expect(isRestockSoon(productWithRestock("later"))).toBe(false);
+    expect(isRestockSoon(productWithRestock(undefined))).toBe(false);
+    expect(isRestockSoon(productWithRestock(42))).toBe(false);
   });
 });
 

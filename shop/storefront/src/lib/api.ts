@@ -1,10 +1,13 @@
 export interface Price {
   amount: number;
   currency_code: string;
+  /** The price before a Medusa price list or sale, when one applies. */
+  original_amount?: number | null;
 }
 
 export interface CalculatedPrice {
   calculated_amount: number;
+  original_amount?: number | null;
   currency_code: string;
 }
 
@@ -122,6 +125,7 @@ export function variantPrice(variant: Variant | undefined, currency?: string): P
       return {
         amount: calculated.calculated_amount,
         currency_code: calculated.currency_code,
+        original_amount: calculated.original_amount ?? null,
       };
     }
   }
@@ -154,6 +158,12 @@ export function isVariantSoldOut(variant: Variant | undefined): boolean {
     variant.allow_backorder !== true &&
     variant.inventory_quantity <= 0
   );
+}
+
+/** A sold-out product can say it is coming back instead of reading as gone. */
+export function isRestockSoon(product: Product): boolean {
+  const value = product.metadata?.restock_status;
+  return typeof value === "string" && value.toLowerCase() === "soon";
 }
 
 export function formatPrice(price: Price | null): string {
