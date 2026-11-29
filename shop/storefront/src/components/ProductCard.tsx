@@ -1,5 +1,12 @@
 import type { MouseEvent } from "react";
-import { imageUrl, isRestockSoon, isVariantSoldOut, type Product, productPrice } from "../lib/api";
+import {
+  imageUrl,
+  isNewArrival,
+  isRestockSoon,
+  isVariantSoldOut,
+  type Product,
+  productPrice,
+} from "../lib/api";
 import { Price } from "./Price";
 
 export function productHref(handle: string): string {
@@ -26,6 +33,7 @@ export function ProductCard({
   const variants = product.variants ?? [];
   const soldOut = variants.length > 0 && variants.every((variant) => isVariantSoldOut(variant));
   const restockSoon = soldOut && isRestockSoon(product);
+  const newArrival = !soldOut && isNewArrival(product);
 
   return (
     <a
@@ -55,6 +63,10 @@ export function ProductCard({
               }`}
             >
               {restockSoon ? "Soon re-stock" : "Sold out"}
+            </span>
+          ) : newArrival ? (
+            <span className="shrink-0 rounded border border-lime-300/30 bg-lime-300/10 px-1.5 py-0.5 text-[9px] tracking-[0.12em] text-lime-300 uppercase sm:text-[10px]">
+              New arrival
             </span>
           ) : null}
         </div>

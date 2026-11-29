@@ -87,8 +87,12 @@ no quantity left; a `null` quantity (stock not managed) stays available. A card
 shows a **Sold out** badge when every variant is sold out. When the product also
 has `metadata.restock_status: "soon"`, the badge reads **Soon re-stock** in
 orange: it is still not purchasable and the add button stays disabled. The
-product page shows the same state next to the title and on the add button. The
-seeded stock is 100 per inventory item, so the local catalogue stays available.
+product page shows the same state on the add button. The seeded stock is 100 per
+inventory item, so the local catalogue stays available.
+
+When the product metadata has `new_arrival: true` and the board is not sold out,
+the card shows a lime **New arrival** badge. A stock state (sold out or restock)
+takes priority over it.
 
 ## Photos
 

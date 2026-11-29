@@ -166,6 +166,11 @@ export function isRestockSoon(product: Product): boolean {
   return typeof value === "string" && value.toLowerCase() === "soon";
 }
 
+/** A live product can carry the New arrival badge; stock states take priority. */
+export function isNewArrival(product: Product): boolean {
+  return product.metadata?.new_arrival === true;
+}
+
 export function formatPrice(price: Price | null): string {
   if (!price) {
     return "—";
