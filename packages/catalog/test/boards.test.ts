@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 import { repository } from "@kiboar/links";
@@ -89,12 +89,15 @@ describe("the board catalogue", () => {
     }
   });
 
-  it("links every published board to its repository tree", () => {
+  it("links every published board to its published files", () => {
     for (const board of publishedKeyboards) {
       const files = new URL(board.design.files);
-      const path = dirname(board.design.definition);
+      const hardware = `keyboards/${board.id}/rev${board.hwRev}`;
+      const published = existsSync(resolve(root, hardware))
+        ? hardware
+        : dirname(board.design.definition);
 
-      expect(files.origin + files.pathname).toBe(`${repository}/tree/main/${path}`);
+      expect(files.origin + files.pathname).toBe(`${repository}/tree/main/${published}`);
     }
   });
 
