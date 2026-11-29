@@ -30,3 +30,10 @@ its files here yet.
 Only the files present in a revision directory are published. An empty directory
 is not a promise, and a design is not published until its files and its licence
 are here.
+
+## Publishing
+
+A keyboard reaches the products through the catalogue in
+[`packages/catalog`](../packages/catalog/README.md). Adding the hardware files
+here is the first step; the Studio definition, the registry entry, the shop
+listing, the image and the checks are in that README.
