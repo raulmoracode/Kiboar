@@ -1,4 +1,10 @@
-import { imageUrl, isVariantSoldOut, toCatalogueItem, variantPrice } from "./catalogue";
+import {
+  imageUrl,
+  isVariantSoldOut,
+  toCatalogueItem,
+  variantPrice,
+  variantStock,
+} from "./catalogue";
 import { apiUrl } from "./config";
 
 describe("the POS catalogue", () => {
@@ -24,6 +30,7 @@ describe("the POS catalogue", () => {
       currency: "eur",
       thumbnail: "/static/kiboar-60.png",
       soldOut: false,
+      stock: null,
       badge: null,
     });
   });
@@ -45,6 +52,7 @@ describe("the POS catalogue", () => {
     });
 
     expect(item?.soldOut).toBe(true);
+    expect(item?.stock).toBe(0);
     expect(item?.badge).toBe("sold-out");
   });
 
@@ -82,6 +90,37 @@ describe("the POS catalogue", () => {
       product(inStockVariant, { restock_status: "soon", last_units: false })?.badge,
     ).toBeNull();
     expect(product(inStockVariant, {})?.badge).toBeNull();
+  });
+
+  it("caps the sellable units and removes the cap without stock management", () => {
+    expect(
+      variantStock({
+        id: "var_1",
+        title: "Standard",
+        inventory_quantity: 4,
+        manage_inventory: true,
+        allow_backorder: false,
+      }),
+    ).toBe(4);
+    expect(
+      variantStock({
+        id: "var_1",
+        title: "Standard",
+        inventory_quantity: 0,
+        manage_inventory: true,
+        allow_backorder: true,
+      }),
+    ).toBeNull();
+    expect(
+      variantStock({
+        id: "var_1",
+        title: "Standard",
+        inventory_quantity: 0,
+        manage_inventory: false,
+        allow_backorder: false,
+      }),
+    ).toBeNull();
+    expect(variantStock({ id: "var_1", title: "Standard", inventory_quantity: null })).toBeNull();
   });
 
   it("keeps a variant available when it allows backorder or does not manage stock", () => {

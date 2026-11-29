@@ -12,6 +12,8 @@ export interface BagItem {
   variantTitle: string | null;
   price: PriceValue;
   quantity: number;
+  /** Units the shop can sell of this variant; `null` means no cap. */
+  limit: number | null;
 }
 
 function CloseIcon() {
@@ -214,27 +216,35 @@ export function Bag({
                           {item.variantTitle}
                         </p>
                       ) : null}
-                      <div className="mt-2 inline-flex items-center rounded border border-white/10">
-                        <button
-                          type="button"
-                          onClick={() => onDecrease(item.variantId)}
-                          disabled={item.quantity === 1}
-                          aria-label={`Decrease the quantity of ${item.title}`}
-                          className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          −
-                        </button>
-                        <span className="w-7 text-center font-mono text-[11px] text-zinc-300">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onIncrease(item.variantId)}
-                          aria-label={`Increase the quantity of ${item.title}`}
-                          className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100"
-                        >
-                          +
-                        </button>
+                      <div className="mt-2 flex items-center gap-2">
+                        <div className="inline-flex items-center rounded border border-white/10">
+                          <button
+                            type="button"
+                            onClick={() => onDecrease(item.variantId)}
+                            disabled={item.quantity === 1}
+                            aria-label={`Decrease the quantity of ${item.title}`}
+                            className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            −
+                          </button>
+                          <span className="w-7 text-center font-mono text-[11px] text-zinc-300">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onIncrease(item.variantId)}
+                            disabled={item.limit !== null && item.quantity >= item.limit}
+                            aria-label={`Increase the quantity of ${item.title}`}
+                            className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            +
+                          </button>
+                        </div>
+                        {item.limit !== null && item.quantity >= item.limit ? (
+                          <span className="font-mono text-[10px] text-zinc-600">
+                            {item.limit === 1 ? "Only 1 left" : `Only ${item.limit} left`}
+                          </span>
+                        ) : null}
                       </div>
                     </div>
 

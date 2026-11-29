@@ -36,6 +36,8 @@ export interface CatalogueItem {
   thumbnail: string | null;
   /** The variant cannot be sold: no stock and no backorder allowed. */
   soldOut: boolean;
+  /** Units on hand; `null` when the variant does not manage stock or allows backorder. */
+  stock: number | null;
   badge: CatalogueBadge | null;
 }
 
@@ -63,6 +65,22 @@ export function isVariantSoldOut(variant: StoreVariant | undefined): boolean {
   );
 }
 
+/**
+ * The units a variant can sell right now. `null` means there is no cap: the
+ * variant does not manage stock or it allows backorder.
+ */
+export function variantStock(variant: StoreVariant | undefined): number | null {
+  if (!variant || variant.inventory_quantity == null) {
+    return null;
+  }
+
+  if (variant.manage_inventory !== true || variant.allow_backorder === true) {
+    return null;
+  }
+
+  return Math.max(0, variant.inventory_quantity);
+}
+
 export function toCatalogueItem(product: StoreProduct): CatalogueItem | null {
   const variant = product.variants?.[0];
   const price = variantPrice(variant);
@@ -81,6 +99,7 @@ export function toCatalogueItem(product: StoreProduct): CatalogueItem | null {
     currency: price.currency_code,
     thumbnail: product.thumbnail ?? null,
     soldOut,
+    stock: variantStock(variant),
     badge: catalogueBadge(product, soldOut),
   };
 }

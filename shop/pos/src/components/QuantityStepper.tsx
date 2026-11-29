@@ -4,11 +4,16 @@ import { Button } from "./Button";
 
 export function QuantityStepper({
   quantity,
+  max = null,
   onChange,
 }: {
   quantity: number;
+  /** Units on hand; the increase control stops at it. `null` means no cap. */
+  max?: number | null;
   onChange: (quantity: number) => void;
 }) {
+  const atMax = max !== null && quantity >= max;
+
   return (
     <View style={styles.row}>
       <Button
@@ -21,6 +26,7 @@ export function QuantityStepper({
       <Text style={styles.quantity}>{quantity}</Text>
       <Button
         accessibilityLabel="Increase quantity"
+        disabled={atMax}
         label="+"
         onPress={() => onChange(quantity + 1)}
         size="compact"

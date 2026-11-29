@@ -24,6 +24,7 @@ const item: BagItem = {
   variantTitle: null,
   price: { amount: 19900, currency_code: "eur" },
   quantity: 2,
+  limit: null,
 };
 
 beforeEach(() => {
@@ -64,5 +65,17 @@ describe("the bag storage", () => {
     });
 
     expect(() => saveBag([item])).not.toThrow();
+  });
+
+  it("keeps the stock cap it saves", () => {
+    const capped = { ...item, limit: 3 };
+    saveBag([capped]);
+    expect(loadBag()).toEqual([capped]);
+  });
+
+  it("starts an older bag without a cap", () => {
+    const { limit: _limit, ...legacy } = item;
+    store.set(STORAGE_KEY, JSON.stringify([legacy]));
+    expect(loadBag()).toEqual([{ ...legacy, limit: null }]);
   });
 });

@@ -31,6 +31,7 @@ const item: BagItem = {
   variantTitle: null,
   price: { amount: 149, original_amount: 189, currency_code: "eur" },
   quantity: 2,
+  limit: null,
 };
 
 function renderFilledBag() {
@@ -101,5 +102,48 @@ describe("the filled bag", () => {
       rules: { "color-contrast": { enabled: false } },
     });
     expect(results.violations).toEqual([]);
+  });
+
+  it("stops the increase at the units on hand", () => {
+    const onIncrease = vi.fn();
+    render(
+      <Bag
+        items={[{ ...item, quantity: 3, limit: 3 }]}
+        onClose={() => {}}
+        onBrowse={() => {}}
+        onIncrease={onIncrease}
+        onDecrease={() => {}}
+        onRemove={() => {}}
+        onOpenProduct={() => {}}
+        onCheckout={() => {}}
+      />,
+    );
+
+    const increase = screen.getByRole("button", { name: "Increase the quantity of Kiboar 60" });
+    expect(increase.hasAttribute("disabled")).toBe(true);
+    expect(screen.getByText("Only 3 left")).toBeTruthy();
+
+    fireEvent.click(increase);
+    expect(onIncrease).not.toHaveBeenCalled();
+  });
+
+  it("keeps increasing while stock is left", () => {
+    const onIncrease = vi.fn();
+    render(
+      <Bag
+        items={[{ ...item, quantity: 1, limit: 3 }]}
+        onClose={() => {}}
+        onBrowse={() => {}}
+        onIncrease={onIncrease}
+        onDecrease={() => {}}
+        onRemove={() => {}}
+        onOpenProduct={() => {}}
+        onCheckout={() => {}}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Increase the quantity of Kiboar 60" }));
+    expect(onIncrease).toHaveBeenCalledWith("var_1");
+    expect(screen.queryByText(/left$/)).toBeNull();
   });
 });

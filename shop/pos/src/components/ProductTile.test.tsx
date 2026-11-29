@@ -11,6 +11,7 @@ const item: CatalogueItem = {
   currency: "eur",
   thumbnail: null,
   soldOut: false,
+  stock: null,
   badge: null,
 };
 

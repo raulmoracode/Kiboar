@@ -209,6 +209,7 @@ export function CartSheet() {
                         {formatMoney(line.unitAmount, line.currency)} each
                       </Text>
                       <QuantityStepper
+                        max={line.limit}
                         quantity={line.quantity}
                         onChange={(quantity) => cart.setQuantity(line.id, quantity)}
                       />

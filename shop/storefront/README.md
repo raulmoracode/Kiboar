@@ -69,7 +69,9 @@ through in lime and the sale price beside it.
 The `Bag` control in the top bar opens a drawer on the right; on phones it is a
 bottom sheet. Each line has the product photo and name (both link back to the
 product), a quantity stepper and the line total. The `−` stops at 1; the red
-trash button removes the whole line, whatever the quantity.
+trash button removes the whole line, whatever the quantity. The `+` stops at the
+units in stock and the line then reads `Only N left`; adding the same product
+again never goes past that cap either.
 The footer shows the subtotal and a `Checkout` button that opens `?checkout=1`.
 The checkout screen repeats the summary and shows the contact, delivery and
 payment sections; payment is not connected and the order action stays disabled.
@@ -85,7 +87,9 @@ the control that opened it.
 
 The catalogue request asks for the computed `+variants.inventory_quantity`. A
 variant is sold out when it manages inventory, does not allow backorder and has
-no quantity left; a `null` quantity (stock not managed) stays available. A card
+no quantity left; a `null` quantity (stock not managed) stays available. The
+same number caps the bag: a line never goes past the units on hand, and a
+variant that allows backorder has no cap. A card
 shows a **Sold out** badge when every variant is sold out. When the product also
 has `metadata.restock_status: "soon"`, the badge reads **Soon re-stock** in
 orange: it is still not purchasable and the add button stays disabled. The
