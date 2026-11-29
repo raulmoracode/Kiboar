@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="logo.svg" alt="Kiboar logo" width="240">
+    <img src="brand/kiboar-icon.svg" alt="Kiboar keyboard icon" width="180">
 </p>
 
 <p align="center">

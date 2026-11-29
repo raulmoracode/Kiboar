@@ -46,6 +46,11 @@ other, and nothing in Studio may assume the board was bought.
   in `registry/index.json` is generated from `packages/catalog`; run
   `pnpm --filter @kiboar/catalog registry` after changing the catalogue and
   never hand-edit it.
+- **The app icon is generated.** `app/src-tauri/icons/` comes from
+  `brand/kiboar-icon.svg`; run
+  `pnpm --filter @kiboar/studio tauri icon ../../brand/kiboar-icon.svg` and do
+  not hand-edit the PNG, ICNS or ICO files. Remove the `android/` and `ios/`
+  output: Studio is desktop-only.
 - **The workspace root is the repository root.** There is no nested
   `pnpm-workspace.yaml` under `software/`. Use the root catalog for shared
   versions.

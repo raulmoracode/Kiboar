@@ -118,6 +118,7 @@ packages/links/         @kiboar/links (canonical repository and site URLs)
 packages/catalog/       @kiboar/catalog (the single list of Kiboar keyboards)
 packages/tsconfig/      @kiboar/tsconfig
 packages/vite-config/   @kiboar/vite-config
+brand/                  the square app icon and README mark
 web/                    @kiboar/web
 shop/                   @kiboar/shop (Medusa)
 shop/storefront/        @kiboar/storefront
