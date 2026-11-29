@@ -35,8 +35,10 @@ published" state.
 Below the `sm` breakpoint (phones), the product image uses a 16:10 frame, the
 buttons take the full content width, and **More boards** stays a single vertical
 list. The buttons keep the full details-column width on desktop. The catalogue
-switches to two columns on phones, stacking the title (with its status badge)
-and the price in the card header. On wider screens they share one row.
+shows one full-width card per row on phones, then two columns from `sm` and three
+from `md`. The card header keeps the title, its status badge and the price on one
+row at every width; a long title truncates so the badge and the price never drop
+to a second line.
 
 The handle lives in a query string on purpose: the build is static and no host
 rewrite is configured yet, so a real `/products/<handle>` path would break on a
