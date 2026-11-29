@@ -18,6 +18,10 @@ export const kiboarColors = {
   accent: "#bef264",
   accentSoft: "rgba(190, 242, 100, 0.12)",
   accentText: "#0a0b0d",
+  warning: "#fdba74",
+  warningSoft: "rgba(253, 186, 116, 0.12)",
+  caution: "#fde047",
+  cautionSoft: "rgba(253, 224, 71, 0.12)",
   danger: "#f87171",
   dangerSoft: "rgba(248, 113, 113, 0.12)",
 };

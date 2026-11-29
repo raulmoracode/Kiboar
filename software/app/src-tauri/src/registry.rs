@@ -18,6 +18,8 @@ pub struct BoardSummary {
     pub layers: u32,
     pub split: bool,
     pub layout: Vec<KeyPosition>,
+    pub files_url: Option<String>,
+    pub shop_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -39,6 +41,10 @@ struct RawBoardEntry {
     board_id: String,
     hw_rev: u32,
     definition: String,
+    #[serde(default)]
+    files_url: Option<String>,
+    #[serde(default)]
+    shop_url: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -145,6 +151,8 @@ pub fn list_boards_in(root: &Path) -> Result<Vec<BoardSummary>, String> {
                     h: key.h,
                 })
                 .collect(),
+            files_url: entry.files_url,
+            shop_url: entry.shop_url,
         });
     }
 
@@ -181,6 +189,14 @@ mod tests {
         assert_eq!(kb60.layers, 1);
         assert!(!kb60.split);
         assert_eq!(kb60.layout.len(), 61);
+        assert_eq!(
+            kb60.files_url.as_deref(),
+            Some("https://github.com/raulmoracode/Kiboar/tree/main/software/boards/kb60-hhkb")
+        );
+        assert_eq!(
+            kb60.shop_url.as_deref(),
+            Some("https://kiboar.raulmoracode.com/shop/?p=kb60-hhkb")
+        );
     }
 
     #[test]

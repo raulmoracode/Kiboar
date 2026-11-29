@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bag, type BagItem } from "./components/Bag";
 import { Catalogue, type CatalogueState } from "./components/Catalogue";
+import { Checkout } from "./components/Checkout";
 import { Footer } from "./components/Footer";
 import { ProductPage } from "./components/ProductPage";
 import { StudioBanner } from "./components/StudioBanner";
@@ -17,6 +18,10 @@ import { loadBag, saveBag } from "./lib/bag-storage";
 
 function handleFromUrl(): string | null {
   return new URLSearchParams(window.location.search).get("p");
+}
+
+function checkoutFromUrl(): boolean {
+  return new URLSearchParams(window.location.search).get("checkout") === "1";
 }
 
 function resolveRegion(regions: Region[]): Region | null {
@@ -122,6 +127,7 @@ export default function App() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState(false);
   const [handle, setHandle] = useState<string | null>(handleFromUrl);
+  const [checkout, setCheckout] = useState(checkoutFromUrl);
   const [items, setItems] = useState<BagItem[]>(loadBag);
   const [bagOpen, setBagOpen] = useState(false);
 
@@ -166,6 +172,7 @@ export default function App() {
   useEffect(() => {
     function onPopState() {
       setHandle(handleFromUrl());
+      setCheckout(checkoutFromUrl());
       window.scrollTo(0, 0);
     }
 
@@ -175,6 +182,7 @@ export default function App() {
 
   const go = useCallback((next: string | null) => {
     const url = new URL(window.location.href);
+    url.searchParams.delete("checkout");
     if (next) {
       url.searchParams.set("p", next);
     } else {
@@ -183,6 +191,18 @@ export default function App() {
 
     window.history.pushState({}, "", url);
     setHandle(next);
+    setCheckout(false);
+    window.scrollTo(0, 0);
+  }, []);
+
+  const openCheckout = useCallback(() => {
+    setBagOpen(false);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("p");
+    url.searchParams.set("checkout", "1");
+    window.history.pushState({}, "", url);
+    setHandle(null);
+    setCheckout(true);
     window.scrollTo(0, 0);
   }, []);
 
@@ -292,14 +312,18 @@ export default function App() {
         <div className="mx-auto w-full max-w-[1600px] px-6 py-8 sm:px-10">
           <Header
             count={count}
-            inProduct={handle !== null}
+            inProduct={handle !== null || checkout}
             onHome={() => go(null)}
             onOpenBag={() => setBagOpen(true)}
           />
 
           <StudioBanner />
 
-          {handle ? (
+          {checkout ? (
+            <section aria-label="Checkout" className="mx-auto w-full max-w-[1100px] lg:mt-8">
+              <Checkout items={items} onBack={() => go(null)} />
+            </section>
+          ) : handle ? (
             <section aria-label="Product" className="mx-auto w-full max-w-[1200px] lg:mt-8">
               <ProductPage
                 key={handle}
@@ -336,6 +360,7 @@ export default function App() {
             onDecrease={decrease}
             onRemove={remove}
             onOpenProduct={openFromBag}
+            onCheckout={openCheckout}
           />
         ) : null}
       </main>

@@ -56,6 +56,66 @@ describe("the product card", () => {
     expect(container.querySelectorAll("a")).toHaveLength(1);
   });
 
+  it("shows soon re-stock instead of sold out when the metadata says so", () => {
+    render(
+      <ProductCard
+        product={{
+          ...product,
+          metadata: { restock_status: "soon" },
+          variants: [soldOut],
+        }}
+        onOpen={() => {}}
+      />,
+    );
+
+    const badge = screen.getByText("Soon re-stock");
+    expect(badge.className).toContain("text-orange-300");
+    expect(screen.queryByText("Sold out")).toBeNull();
+  });
+
+  it("shows the new arrival badge in Kiboar green", () => {
+    render(
+      <ProductCard product={{ ...product, metadata: { new_arrival: true } }} onOpen={() => {}} />,
+    );
+
+    const badge = screen.getByText("New arrival");
+    expect(badge.className).toContain("text-lime-300");
+    expect(badge.className).toContain("bg-lime-300/10");
+  });
+
+  it("shows last units in yellow and lets it win over new arrival", () => {
+    render(
+      <ProductCard
+        product={{
+          ...product,
+          metadata: { last_units: true, new_arrival: true },
+        }}
+        onOpen={() => {}}
+      />,
+    );
+
+    const badge = screen.getByText("Last units");
+    expect(badge.className).toContain("text-yellow-300");
+    expect(badge.className).toContain("bg-yellow-300/10");
+    expect(screen.queryByText("New arrival")).toBeNull();
+  });
+
+  it("lets a stock state win over new arrival", () => {
+    render(
+      <ProductCard
+        product={{
+          ...product,
+          metadata: { new_arrival: true },
+          variants: [soldOut],
+        }}
+        onOpen={() => {}}
+      />,
+    );
+
+    expect(screen.getByText("Sold out")).toBeTruthy();
+    expect(screen.queryByText("New arrival")).toBeNull();
+  });
+
   it("does not mark a product with stock as sold out", () => {
     render(
       <ProductCard

@@ -54,6 +54,19 @@ Rust and shop checks; KiCad 10 and `kicad-cli` stay on the host. See
 4. Link a footprint that exists in this repository, by its exact nickname.
 5. `python3 library/tools/normalize_symbols.py --check` must report nothing.
 
+## Publishing a keyboard
+
+The single list of keyboards is
+[`packages/catalog/boards.json`](packages/catalog/boards.json). The full flow —
+hardware files, Studio definition, generated registry, catalogue entry, image and
+the checks — is in
+[`packages/catalog/README.md`](packages/catalog/README.md#publishing-a-keyboard).
+
+Do not add a board list to `web/` or to the shop seed: both read the catalogue.
+A new keyboard appears on `/keyboards` after the next web deploy, in the
+storefront and the POS after the next seed, and in Studio after the next
+release.
+
 ## Checks before a pull request
 
 ```bash

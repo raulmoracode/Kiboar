@@ -18,6 +18,18 @@ import {
   updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows";
 
+import {
+  CATEGORY_TREE,
+  type CategorySeed,
+  FIRMWARE_KEY,
+  KEYBOARD_FILES_KEY,
+  loadCatalogue,
+  PRODUCT_TAGS,
+  PRODUCT_TYPES,
+  type SeedProduct,
+  toSeedProducts,
+} from "../lib/catalog";
+
 const STORE_NAME = "Kiboar";
 const ONLINE_CHANNEL = "Kiboar Online";
 const POS_CHANNEL = "Kiboar POS";
@@ -29,178 +41,7 @@ const TAX_RATE_NAME = "IVA 21%";
 const TAX_RATE_CODE = "IVA21";
 const TAX_RATE_PERCENT = 21;
 const DEFAULT_CHANNEL_NAME = "Default Sales Channel";
-const KEYBOARD_FILES_KEY = "keyboard_files_url";
-const FIRMWARE_KEY = "firmware_url";
 const COLLECTION = { title: "Kiboar boards", handle: "kiboar-boards" } as const;
-
-const PRODUCT_TYPES = ["Keyboard", "Macropad", "Numpad", "Encoder"] as const;
-
-const PRODUCT_TAGS = [
-  "60%",
-  "65%",
-  "HHKB",
-  "Split",
-  "Macropad",
-  "Numpad",
-  "Encoder",
-  "Hotswap",
-  "Aluminium",
-  "USB-C",
-  "Arrows",
-  "Function row",
-  "Media",
-] as const;
-
-interface CategorySeed {
-  name: string;
-  handle: string;
-  rank: number;
-  children?: CategorySeed[];
-}
-
-const CATEGORY_TREE: CategorySeed[] = [
-  {
-    name: "Boards",
-    handle: "boards",
-    rank: 0,
-    children: [
-      {
-        name: "Keyboards",
-        handle: "keyboards",
-        rank: 0,
-        children: [
-          { name: "60%", handle: "keyboards-60", rank: 0 },
-          { name: "65%", handle: "keyboards-65", rank: 1 },
-          { name: "Split", handle: "keyboards-split", rank: 2 },
-        ],
-      },
-      { name: "Macropads", handle: "macropads", rank: 1 },
-      { name: "Numpads", handle: "numpads", rank: 2 },
-      { name: "Encoders", handle: "encoders", rank: 3 },
-    ],
-  },
-];
-
-interface ProductSeed {
-  handle: string;
-  title: string;
-  description: string;
-  subtitle: string;
-  type: (typeof PRODUCT_TYPES)[number];
-  category: string;
-  tags: (typeof PRODUCT_TAGS)[number][];
-  metadata: Record<string, unknown>;
-  price: number;
-  image: string;
-}
-
-const products: ProductSeed[] = [
-  {
-    handle: "kb60-hhkb",
-    title: "Kiboar 60% HHKB",
-    description: "A 60% HHKB layout with the Kiboar hotswap PCB and aluminium case.",
-    subtitle: "60% HHKB · hotswap · aluminium",
-    type: "Keyboard",
-    category: "keyboards-60",
-    tags: ["60%", "HHKB", "Hotswap", "Aluminium"],
-    metadata: {
-      mcu: "RP2040 Zero",
-      case: "Aluminium",
-      keys: 61,
-      layout: "HHKB",
-      matrix: "5 × 14",
-      hotswap: true,
-      form_factor: "60%",
-      [KEYBOARD_FILES_KEY]:
-        "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/kb60-hhkb",
-    },
-    price: 189,
-    image: "1795471428861-kiboar-60.png",
-  },
-  {
-    handle: "macropad-6",
-    title: "Kiboar Macropad 6",
-    description: "A six-key macropad with an encoder and a USB-C connection.",
-    subtitle: "6 keys · encoder · USB-C",
-    type: "Macropad",
-    category: "macropads",
-    tags: ["Macropad", "Encoder", "USB-C"],
-    metadata: {
-      mcu: "RP2040 Zero",
-      keys: 6,
-      matrix: "2 × 3",
-      encoder: true,
-      connection: "USB-C",
-      form_factor: "Macropad",
-      [KEYBOARD_FILES_KEY]:
-        "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/macropad-6",
-    },
-    price: 59,
-    image: "1795471429050-kiboar-macropad.png",
-  },
-  {
-    handle: "kb65",
-    title: "Kiboar 65",
-    description: "A 65% board with arrows and a compact function row.",
-    subtitle: "65% · arrows · function row",
-    type: "Keyboard",
-    category: "keyboards-65",
-    tags: ["65%", "Arrows", "Function row"],
-    metadata: {
-      features: ["arrows", "function row"],
-      form_factor: "65%",
-    },
-    price: 199,
-    image: "1795471429421-kiboar-65.png",
-  },
-  {
-    handle: "kb-split",
-    title: "Kiboar Split",
-    description: "A split board for a wider, more relaxed typing position.",
-    subtitle: "Split · relaxed typing",
-    type: "Keyboard",
-    category: "keyboards-split",
-    tags: ["Split"],
-    metadata: {
-      split: true,
-      form_factor: "Split",
-      [KEYBOARD_FILES_KEY]:
-        "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/split-4x6",
-    },
-    price: 219,
-    image: "1795471429236-kiboar-split.png",
-  },
-  {
-    handle: "kb-numpad",
-    title: "Kiboar Numpad",
-    description: "A matching numpad for the Kiboar desk.",
-    subtitle: "Matching numpad",
-    type: "Numpad",
-    category: "numpads",
-    tags: ["Numpad"],
-    metadata: {
-      form_factor: "Numpad",
-    },
-    price: 79,
-    image: "1795471429610-kiboar-numpad.png",
-  },
-  {
-    handle: "kb-encoder",
-    title: "Kiboar Encoder",
-    description: "A single encoder macropad for volume, zoom and media.",
-    subtitle: "Single encoder · media control",
-    type: "Encoder",
-    category: "encoders",
-    tags: ["Encoder", "Media"],
-    metadata: {
-      encoder: true,
-      features: ["volume", "zoom", "media"],
-      form_factor: "Encoder",
-    },
-    price: 149,
-    image: "1795471429809-kiboar-encoder.png",
-  },
-];
 
 export default async function seedKiboar({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER);
@@ -407,6 +248,16 @@ export default async function seedKiboar({ container }: ExecArgs) {
   const onlineKey = await keyByTitle("Kiboar Online", onlineChannel.id);
   const posKey = await keyByTitle("Kiboar POS", posChannel.id);
 
+  logger.info("Loading the board catalogue...");
+  const products = toSeedProducts(await loadCatalogue());
+  for (const product of products) {
+    if (product.currency !== CURRENCY) {
+      throw new Error(
+        `The catalogue lists ${product.handle} in ${product.currency}; the store uses ${CURRENCY}.`,
+      );
+    }
+  }
+
   logger.info("Seeding product taxonomy...");
   const existingTypes = await productService.listProductTypes({}, { take: 100 });
   const typeIds = new Map(existingTypes.map((type) => [type.value, type.id]));
@@ -468,7 +319,7 @@ export default async function seedKiboar({ container }: ExecArgs) {
     return id;
   };
 
-  const productTaxonomy = (product: ProductSeed) => ({
+  const productTaxonomy = (product: SeedProduct) => ({
     type_id: seededId(typeIds, "type", product.type),
     collection_id: collection.id,
     categories: [{ id: seededId(categoryIds, "category", product.category) }],
@@ -504,7 +355,7 @@ export default async function seedKiboar({ container }: ExecArgs) {
               title: "Standard",
               sku: `KIBOAR-${product.handle.toUpperCase()}`,
               options: { Version: "Standard" },
-              prices: [{ amount: product.price, currency_code: CURRENCY }],
+              prices: [{ amount: product.price, currency_code: product.currency }],
               manage_inventory: true,
             },
           ],

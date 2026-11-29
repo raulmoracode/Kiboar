@@ -75,8 +75,49 @@ describe("the product page", () => {
     const link = screen.getByRole("link", { name: /Keyboard files on GitHub/ });
 
     expect(add.hasAttribute("disabled")).toBe(true);
-    expect(add.className).toContain("border-white/10");
+    expect(add.className).toContain("border-red-400/30");
+    expect(add.className).toContain("text-red-300");
     expect(link.className).toContain("bg-zinc-100");
+  });
+
+  it("shows soon re-stock and keeps the action disabled", async () => {
+    const restock = product({ keyboard_files_url: url, restock_status: "soon" });
+    const first = restock.variants?.[0];
+    if (!first) {
+      throw new Error("The fixture should have a variant.");
+    }
+    restock.variants = [{ ...first, inventory_quantity: 0 }];
+    getProduct.mockResolvedValue(restock);
+    renderPage();
+
+    const action = await screen.findByRole("button", { name: "Soon re-stock" });
+    expect(action.hasAttribute("disabled")).toBe(true);
+    expect(action.className).toContain("text-orange-300");
+    expect(screen.getAllByText("Soon re-stock")).toHaveLength(1);
+  });
+
+  it("shows the original price struck when the variant has a sale", async () => {
+    const sale = product(null);
+    const first = sale.variants?.[0];
+    if (!first) {
+      throw new Error("The fixture should have a variant.");
+    }
+    sale.variants = [
+      {
+        ...first,
+        calculated_price: {
+          calculated_amount: 149,
+          original_amount: 189,
+          currency_code: "eur",
+        },
+      },
+    ];
+    getProduct.mockResolvedValue(sale);
+    renderPage();
+
+    const original = await screen.findByText(/^189/);
+    expect(original.className).toContain("line-through");
+    expect(original.className).toContain("decoration-lime-300");
   });
 
   it("hides the keyboard files button without a URL", async () => {

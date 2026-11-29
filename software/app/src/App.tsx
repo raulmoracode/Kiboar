@@ -79,6 +79,8 @@ export default function App() {
       layers: info.layers,
       split: info.split,
       layout: [],
+      files_url: null,
+      shop_url: null,
     }));
   const gridBoards = [...detectedOnly, ...boards];
   const openInfo = openBoard ? (detected.get(boardKey(openBoard)) ?? null) : null;

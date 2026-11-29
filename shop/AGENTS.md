@@ -24,6 +24,8 @@ let anyone build the same board, so the shop never gates the design.
   region and VAT, tax-inclusive prices, the sales channels, stock location,
   shipping options, publishable keys, the product taxonomy and the Kiboar
   boards.
+- `src/lib/catalog.ts` — reads the shared board catalogue, validates it and
+  flattens the sold entries into the product values the seed writes.
 - `src/admin/` — admin routes, widgets and custom fields (the Sales register and
   the product keyboard-files field).
 - `src/workflows/hooks/` — workflow hooks; the product update hook persists the
@@ -43,20 +45,28 @@ let anyone build the same board, so the shop never gates the design.
   `react-router-dom`. Removing those entries breaks the admin.
 - **The build must not need a database.** `medusa build` is what CI runs; keep
   it that way. `dev`, `start` and `db:migrate` may require PostgreSQL.
-- **The seed owns the catalogue.** Products, photos, prices, regions and the two
-  sales channels come from `src/scripts/seed.ts` into PostgreSQL; do not
-  reintroduce hardcoded catalogues or photos in the storefront or the POS. The
-  seed must stay idempotent and must not run during `medusa build`.
+- **The seed projects the board catalogue.** The single list of keyboards is
+  `packages/catalog/boards.json` (`@kiboar/catalog`). `src/lib/catalog.ts`
+  validates it and `src/scripts/seed.ts` turns every entry with a `shop` block
+  into a product; the taxonomy lives in `src/lib/catalog.ts` too. Products,
+  photos and the seed prices come from there; regions and the two sales
+  channels stay in the seed. Do not reintroduce hardcoded catalogues or photos
+  in the storefront or the POS. The seed must stay idempotent and must not run
+  during `medusa build`. Medusa owns live price and stock after the seed: change
+  those in the admin, not in the catalogue.
 - **The keyboard files and firmware are product data.** They live in
   `metadata.keyboard_files_url` and `metadata.firmware_url`, are edited from the
-  product **Edit Product** form and are read by the storefront. The firmware
-  upload uses the Medusa admin upload API and stores the local `/static/<id>`
-  path; the storefront resolves it against the Store API origin. Do not hardcode
-  a board URL or firmware file in the storefront. The local file provider writes
-  to `shop/static` (ignored by git); production needs object storage.
-- **The storefront bag is a demo.** It is stored in `localStorage` under a
-  versioned key, does not create a Medusa cart and has no checkout. Do not
-  document it as a working purchase flow.
+  product **Edit Product** form and are read by the storefront. The seed derives
+  `keyboard_files_url` from the catalogue's published design and preserves an
+  admin edit; the firmware field stays admin-owned. The firmware upload uses the
+  Medusa admin upload API and stores the local `/static/<id>` path; the
+  storefront resolves it against the Store API origin. Do not hardcode a board
+  URL or firmware file in the storefront. The local file provider writes to
+  `shop/static` (ignored by git); production needs object storage.
+- **The storefront bag is client-side.** It is stored in `localStorage` under a
+  versioned key and does not create a Medusa cart. The `Checkout` screen is a UI
+  shell: it shows the summary and the form sections but does not take payment or
+  place an order. Do not document it as a working purchase flow.
 - **The storefront is separate from `web`.** `shop/storefront` is its own Vite
   app; do not import `web/` or `software/` code into it. Both front ends share
   `@kiboar/design`, `@kiboar/vite-config`, `@kiboar/tsconfig` and

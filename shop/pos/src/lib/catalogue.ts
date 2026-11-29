@@ -18,8 +18,12 @@ export interface StoreProduct {
   id: string;
   title: string;
   thumbnail?: string | null;
+  metadata?: Record<string, unknown> | null;
   variants?: StoreVariant[];
 }
+
+/** The one state a catalogue tile may show. Stock states win over marketing ones. */
+export type CatalogueBadge = "sold-out" | "restock" | "last-units" | "new-arrival";
 
 /** A product variant the cashier can add to the cart. */
 export interface CatalogueItem {
@@ -32,11 +36,13 @@ export interface CatalogueItem {
   thumbnail: string | null;
   /** The variant cannot be sold: no stock and no backorder allowed. */
   soldOut: boolean;
+  badge: CatalogueBadge | null;
 }
 
 export class NotConfiguredError extends Error {}
 
-const FIELDS = "id,title,thumbnail,*variants,*variants.prices,+variants.inventory_quantity";
+const FIELDS =
+  "id,title,thumbnail,metadata,*variants,*variants.prices,+variants.inventory_quantity";
 
 export function variantPrice(variant: StoreVariant | undefined): StorePrice | null {
   const prices = variant?.prices ?? [];
@@ -65,6 +71,8 @@ export function toCatalogueItem(product: StoreProduct): CatalogueItem | null {
     return null;
   }
 
+  const soldOut = isVariantSoldOut(variant);
+
   return {
     variantId: variant.id,
     productId: product.id,
@@ -72,8 +80,31 @@ export function toCatalogueItem(product: StoreProduct): CatalogueItem | null {
     unitAmount: price.amount,
     currency: price.currency_code,
     thumbnail: product.thumbnail ?? null,
-    soldOut: isVariantSoldOut(variant),
+    soldOut,
+    badge: catalogueBadge(product, soldOut),
   };
+}
+
+/**
+ * The same priority the storefront uses: a stock state beats a marketing badge,
+ * and `Last units` beats `New arrival`. The flags live in product metadata.
+ */
+export function catalogueBadge(product: StoreProduct, soldOut: boolean): CatalogueBadge | null {
+  const metadata = product.metadata ?? {};
+
+  if (soldOut) {
+    return metadata.restock_status === "soon" ? "restock" : "sold-out";
+  }
+
+  if (metadata.last_units === true) {
+    return "last-units";
+  }
+
+  if (metadata.new_arrival === true) {
+    return "new-arrival";
+  }
+
+  return null;
 }
 
 export function imageUrl(thumbnail: string | null): string | null {

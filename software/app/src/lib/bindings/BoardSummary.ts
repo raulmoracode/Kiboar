@@ -4,4 +4,4 @@ import type { KeyPosition } from "./KeyPosition";
 /**
  * The subset of a board definition the selector needs.
  */
-export type BoardSummary = { board_id: string, name: string, hw_rev: number, mcu: string, rows: number, cols: number, keys: number, layers: number, split: boolean, layout: Array<KeyPosition>, };
+export type BoardSummary = { board_id: string, name: string, hw_rev: number, mcu: string, rows: number, cols: number, keys: number, layers: number, split: boolean, layout: Array<KeyPosition>, files_url: string | null, shop_url: string | null, };

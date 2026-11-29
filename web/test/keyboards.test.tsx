@@ -1,7 +1,7 @@
+import { publishedKeyboards } from "@kiboar/catalog";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { boards } from "../src/data/boards";
 import { KeyboardsPage } from "../src/pages/KeyboardsPage";
 
 beforeEach(() => {
@@ -12,16 +12,20 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
+const soldBoards = publishedKeyboards.flatMap((board) =>
+  board.shop ? [{ name: board.name, href: `/shop/?p=${board.shop.handle}` }] : [],
+);
+
 describe("the keyboard cards", () => {
   it("links every card to the shop and to the published files", () => {
     render(<KeyboardsPage onNavigate={vi.fn()} />);
 
     const shopLinks = screen.getAllByRole("link", { name: /^Shop / });
     expect(shopLinks.map((link) => link.getAttribute("href"))).toEqual(
-      boards.map((board) => board.shop),
+      soldBoards.map((board) => board.href),
     );
     expect(shopLinks.map((link) => link.getAttribute("aria-label"))).toEqual(
-      boards.map((board) => `Shop ${board.name} (opens in a new tab)`),
+      soldBoards.map((board) => `Shop ${board.name} (opens in a new tab)`),
     );
 
     for (const link of shopLinks) {

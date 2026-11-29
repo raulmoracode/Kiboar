@@ -1,8 +1,11 @@
-import { LandingLayout } from "../components/LandingLayout";
-import { boards, type OpenBoard } from "../data/boards";
+import { type PublishedKeyboard, publishedKeyboards } from "@kiboar/catalog";
 
-function MatrixPreview({ board }: { board: OpenBoard }) {
-  const groups = board.split ? [board.cols / 2, board.cols / 2] : [board.cols];
+import { LandingLayout } from "../components/LandingLayout";
+
+function MatrixPreview({ board }: { board: PublishedKeyboard }) {
+  const groups = board.design.split
+    ? [board.design.matrix.cols / 2, board.design.matrix.cols / 2]
+    : [board.design.matrix.cols];
 
   return (
     <div aria-hidden="true" className="flex w-full max-w-[240px] items-center justify-center gap-2">
@@ -12,7 +15,7 @@ function MatrixPreview({ board }: { board: OpenBoard }) {
           className="grid min-w-0 flex-1 gap-1"
           style={{ gridTemplateColumns: `repeat(${group}, minmax(0, 1fr))` }}
         >
-          {Array.from({ length: board.rows * group }, (_, index) => {
+          {Array.from({ length: board.design.matrix.rows * group }, (_, index) => {
             const row = Math.floor(index / group);
             const col = index % group;
             return (
@@ -28,7 +31,7 @@ function MatrixPreview({ board }: { board: OpenBoard }) {
   );
 }
 
-function BoardCard({ board }: { board: OpenBoard }) {
+function BoardCard({ board }: { board: PublishedKeyboard }) {
   return (
     <article className="group flex h-full flex-col overflow-hidden kiboar-card transition-colors hover:border-white/25">
       <div className="flex min-h-[180px] flex-1 items-center justify-center border-b border-white/[0.06] px-5 py-10">
@@ -39,7 +42,7 @@ function BoardCard({ board }: { board: OpenBoard }) {
         <h2 className="min-w-0 truncate text-[15px] font-medium text-zinc-100">{board.name}</h2>
         <div className="flex shrink-0 items-baseline gap-2">
           <a
-            href={board.files}
+            href={board.design.files}
             target="_blank"
             rel="noreferrer"
             aria-label={`${board.name} files on GitHub (opens in a new tab)`}
@@ -47,18 +50,22 @@ function BoardCard({ board }: { board: OpenBoard }) {
           >
             GitHub
           </a>
-          <span aria-hidden="true" className="text-[11px] text-zinc-700">
-            ·
-          </span>
-          <a
-            href={board.shop}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Shop ${board.name} (opens in a new tab)`}
-            className="text-[11px] font-medium text-lime-300 transition-colors hover:text-lime-200"
-          >
-            Shop
-          </a>
+          {board.shop ? (
+            <>
+              <span aria-hidden="true" className="text-[11px] text-zinc-700">
+                ·
+              </span>
+              <a
+                href={`/shop/?p=${board.shop.handle}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Shop ${board.name} (opens in a new tab)`}
+                className="text-[11px] font-medium text-lime-300 transition-colors hover:text-lime-200"
+              >
+                Shop
+              </a>
+            </>
+          ) : null}
         </div>
       </div>
     </article>
@@ -76,7 +83,7 @@ export function KeyboardsPage({ onNavigate }: { onNavigate: (href: string) => vo
       autoScroll
     >
       <section aria-label="Board definitions" className="grid gap-3 md:grid-cols-3">
-        {boards.map((board) => (
+        {publishedKeyboards.map((board) => (
           <BoardCard key={board.id} board={board} />
         ))}
       </section>

@@ -19,6 +19,8 @@ other, and nothing in Studio may assume the board was bought.
 ## Layout
 
 - `app/` — `@kiboar/studio`: the React frontend and the Tauri shell.
+  - `app/src/components/KeyboardCard.tsx` — the selectable card: the preview
+    plus the GitHub and Shop links the registry provides.
   - `app/src-tauri/` — Rust shell: USB/HID enumeration, commands and the
     platform boundary.
 - `packages/core/` — `@kiboar/core`: pure TypeScript schema and validation for
@@ -40,7 +42,10 @@ other, and nothing in Studio may assume the board was bought.
   roadmap and [ADR-0004](docs/adr/0004-safety-principles-and-contracts.md).
 - **Bundled resources are part of the contract.** `registry/` and `boards/` are
   copied into the app's resource directory. If the catalog is empty in a
-  bundled build, check `Contents/Resources` before anything else.
+  bundled build, check `Contents/Resources` before anything else. The board list
+  in `registry/index.json` is generated from `packages/catalog`; run
+  `pnpm --filter @kiboar/catalog registry` after changing the catalogue and
+  never hand-edit it.
 - **The app icon is generated.** `app/src-tauri/icons/` comes from
   `brand/kiboar-icon.svg`; run
   `pnpm --filter @kiboar/studio tauri icon ../../brand/kiboar-icon.svg` and do

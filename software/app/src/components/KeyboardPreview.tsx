@@ -36,10 +36,11 @@ export function KeyboardPreview({ layout, className }: Props) {
           height={Math.max(0.8, key.h - 0.08)}
           rx={0.08}
           fill="currentColor"
-          fillOpacity={0.06}
+          fillOpacity={0.04}
           stroke="currentColor"
-          strokeOpacity={0.18}
+          strokeOpacity={0.1}
           strokeWidth={0.02}
+          className="transition-[stroke-opacity] group-hover:[stroke-opacity:0.25]"
         />
       ))}
     </svg>

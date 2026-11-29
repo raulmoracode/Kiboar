@@ -24,6 +24,7 @@ describe("the POS catalogue", () => {
       currency: "eur",
       thumbnail: "/static/kiboar-60.png",
       soldOut: false,
+      badge: null,
     });
   });
 
@@ -44,6 +45,43 @@ describe("the POS catalogue", () => {
     });
 
     expect(item?.soldOut).toBe(true);
+    expect(item?.badge).toBe("sold-out");
+  });
+
+  it("picks one badge per product, and a stock state wins", () => {
+    const soldOutVariant = {
+      id: "var_1",
+      title: "Standard",
+      prices: [{ amount: 219, currency_code: "eur" }],
+      inventory_quantity: 0,
+      manage_inventory: true,
+      allow_backorder: false,
+    };
+    const inStockVariant = {
+      id: "var_1",
+      title: "Standard",
+      prices: [{ amount: 219, currency_code: "eur" }],
+      inventory_quantity: 4,
+      manage_inventory: true,
+      allow_backorder: false,
+    };
+    const product = (variant: typeof inStockVariant, metadata: Record<string, unknown>) =>
+      toCatalogueItem({ id: "prod_1", title: "Kiboar 65", metadata, variants: [variant] });
+
+    expect(product(soldOutVariant, { restock_status: "soon" })?.badge).toBe("restock");
+    expect(
+      product(soldOutVariant, { restock_status: "soon", last_units: true, new_arrival: true })
+        ?.badge,
+    ).toBe("restock");
+    expect(product(soldOutVariant, { last_units: true })?.badge).toBe("sold-out");
+    expect(product(inStockVariant, { last_units: true, new_arrival: true })?.badge).toBe(
+      "last-units",
+    );
+    expect(product(inStockVariant, { new_arrival: true })?.badge).toBe("new-arrival");
+    expect(
+      product(inStockVariant, { restock_status: "soon", last_units: false })?.badge,
+    ).toBeNull();
+    expect(product(inStockVariant, {})?.badge).toBeNull();
   });
 
   it("keeps a variant available when it allows backorder or does not manage stock", () => {
