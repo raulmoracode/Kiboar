@@ -36,7 +36,7 @@ export function KeyboardCard({ board, selected, connected = false, onSelect }: P
       </button>
 
       {hasLinks ? (
-        <div className="flex shrink-0 items-baseline justify-end gap-2 px-5 pb-4">
+        <div className="flex shrink-0 items-baseline justify-end gap-2 px-5 pb-4 pt-4">
           {board.files_url ? (
             <a
               href={board.files_url}
