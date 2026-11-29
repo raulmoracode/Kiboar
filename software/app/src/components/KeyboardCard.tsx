@@ -32,7 +32,7 @@ export function KeyboardCard({ board, selected, connected = false, onSelect }: P
         <div className="px-5 pt-4">
           <p className="truncate text-[15px] text-zinc-200">{board.name}</p>
         </div>
-        <div className="flex min-h-0 flex-1 items-center justify-center p-4">
+        <div className="flex min-h-0 flex-1 items-center justify-center p-4 text-zinc-400 transition-colors group-hover:text-lime-300">
           <KeyboardPreview layout={board.layout ?? []} className="h-full w-full" />
         </div>
       </button>
