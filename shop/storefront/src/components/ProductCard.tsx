@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import {
   imageUrl,
+  isLastUnits,
   isNewArrival,
   isRestockSoon,
   isVariantSoldOut,
@@ -33,6 +34,7 @@ export function ProductCard({
   const variants = product.variants ?? [];
   const soldOut = variants.length > 0 && variants.every((variant) => isVariantSoldOut(variant));
   const restockSoon = soldOut && isRestockSoon(product);
+  const lastUnits = !soldOut && isLastUnits(product);
   const newArrival = !soldOut && isNewArrival(product);
 
   return (
@@ -63,6 +65,10 @@ export function ProductCard({
               }`}
             >
               {restockSoon ? "Soon re-stock" : "Sold out"}
+            </span>
+          ) : lastUnits ? (
+            <span className="shrink-0 rounded border border-yellow-300/30 bg-yellow-300/10 px-1.5 py-0.5 text-[9px] tracking-[0.12em] text-yellow-300 uppercase sm:text-[10px]">
+              Last units
             </span>
           ) : newArrival ? (
             <span className="shrink-0 rounded border border-lime-300/30 bg-lime-300/10 px-1.5 py-0.5 text-[9px] tracking-[0.12em] text-lime-300 uppercase sm:text-[10px]">

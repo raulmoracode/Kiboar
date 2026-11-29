@@ -171,6 +171,11 @@ export function isNewArrival(product: Product): boolean {
   return product.metadata?.new_arrival === true;
 }
 
+/** A live product can warn that only a few units are left. */
+export function isLastUnits(product: Product): boolean {
+  return product.metadata?.last_units === true;
+}
+
 export function formatPrice(price: Price | null): string {
   if (!price) {
     return "—";

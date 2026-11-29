@@ -94,6 +94,10 @@ When the product metadata has `new_arrival: true` and the board is not sold out,
 the card shows a lime **New arrival** badge. A stock state (sold out or restock)
 takes priority over it.
 
+When the product metadata has `last_units: true` and the board is not sold out,
+the card shows a yellow **Last units** badge. It takes priority over **New
+arrival**; a stock state takes priority over both.
+
 ## Photos
 
 Each card uses the product's `thumbnail`. The product page shows every image in

@@ -83,6 +83,23 @@ describe("the product card", () => {
     expect(badge.className).toContain("bg-lime-300/10");
   });
 
+  it("shows last units in yellow and lets it win over new arrival", () => {
+    render(
+      <ProductCard
+        product={{
+          ...product,
+          metadata: { last_units: true, new_arrival: true },
+        }}
+        onOpen={() => {}}
+      />,
+    );
+
+    const badge = screen.getByText("Last units");
+    expect(badge.className).toContain("text-yellow-300");
+    expect(badge.className).toContain("bg-yellow-300/10");
+    expect(screen.queryByText("New arrival")).toBeNull();
+  });
+
   it("lets a stock state win over new arrival", () => {
     render(
       <ProductCard

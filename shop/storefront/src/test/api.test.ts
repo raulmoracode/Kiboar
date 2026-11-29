@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   firmwareUrl,
   formatPrice,
+  isLastUnits,
   isNewArrival,
   isRestockSoon,
   keyboardFilesUrl,
@@ -106,6 +107,15 @@ const productWithArrival = (value: unknown): Product => ({
   metadata: value === undefined ? null : { new_arrival: value },
 });
 
+const productWithLastUnits = (value: unknown): Product => ({
+  id: "prod_1",
+  title: "Kiboar 60% HHKB",
+  handle: "kb60-hhkb",
+  description: null,
+  thumbnail: null,
+  metadata: value === undefined ? null : { last_units: value },
+});
+
 describe("the restock state", () => {
   it("reads the soon flag", () => {
     expect(isRestockSoon(productWithRestock("soon"))).toBe(true);
@@ -125,6 +135,15 @@ describe("the new arrival state", () => {
     expect(isNewArrival(productWithArrival(false))).toBe(false);
     expect(isNewArrival(productWithArrival("true"))).toBe(false);
     expect(isNewArrival(productWithArrival(undefined))).toBe(false);
+  });
+});
+
+describe("the last units state", () => {
+  it("reads the boolean flag", () => {
+    expect(isLastUnits(productWithLastUnits(true))).toBe(true);
+    expect(isLastUnits(productWithLastUnits(false))).toBe(false);
+    expect(isLastUnits(productWithLastUnits("true"))).toBe(false);
+    expect(isLastUnits(productWithLastUnits(undefined))).toBe(false);
   });
 });
 
