@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { BagItem } from "../components/Bag";
 import { Checkout } from "../components/Checkout";
-import { formatPrice } from "../lib/api";
 
 const item: BagItem = {
   variantId: "var_1",
@@ -28,7 +27,7 @@ describe("the checkout", () => {
     expect(screen.getByText("Kiboar 60")).toBeTruthy();
     expect(screen.getByText("Payment is not connected yet.")).toBeTruthy();
 
-    const original = screen.getByText(formatPrice({ amount: 378, currency_code: "eur" }));
+    const original = screen.getByText(/^378/);
     expect(original.className).toContain("line-through");
     expect(original.className).toContain("decoration-lime-300");
   });

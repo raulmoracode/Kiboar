@@ -10,7 +10,7 @@ vi.mock("../lib/api", async (importOriginal) => {
 });
 
 import { ProductPage } from "../components/ProductPage";
-import { formatPrice, type Product } from "../lib/api";
+import type { Product } from "../lib/api";
 
 const url = "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/kb60-hhkb";
 
@@ -115,7 +115,7 @@ describe("the product page", () => {
     getProduct.mockResolvedValue(sale);
     renderPage();
 
-    const original = await screen.findByText(formatPrice({ amount: 189, currency_code: "eur" }));
+    const original = await screen.findByText(/^189/);
     expect(original.className).toContain("line-through");
     expect(original.className).toContain("decoration-lime-300");
   });

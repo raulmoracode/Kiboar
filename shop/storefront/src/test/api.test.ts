@@ -37,9 +37,17 @@ const productWithFirmware = (value: unknown): Product => ({
 });
 
 describe("storefront prices", () => {
-  it("formats Medusa amounts as major units", () => {
-    expect(formatPrice({ amount: 189, currency_code: "eur" })).toContain("189.00");
-    expect(formatPrice({ amount: 59, currency_code: "eur" })).toContain("59.00");
+  it("formats Medusa amounts as major units with the currency after the amount", () => {
+    const whole = formatPrice({ amount: 189, currency_code: "eur" });
+    expect(whole).toContain("189");
+    expect(whole).not.toContain(",00");
+    expect(whole.trim().endsWith("€")).toBe(true);
+
+    const cents = formatPrice({ amount: 149.9, currency_code: "eur" });
+    expect(cents).toContain("149,90");
+    expect(cents.trim().endsWith("€")).toBe(true);
+
+    expect(formatPrice({ amount: 59, currency_code: "eur" })).toContain("59");
     expect(formatPrice(null)).toBe("—");
   });
 

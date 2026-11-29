@@ -181,11 +181,15 @@ export function formatPrice(price: Price | null): string {
     return "—";
   }
 
-  const locale = typeof navigator === "undefined" ? "en" : navigator.language;
+  // The shop sells in EUR from Spain; keep the symbol after the amount. Whole
+  // amounts stay whole (219 €) and only a real cent value shows decimals.
+  const cents = Math.round(price.amount * 100) % 100;
 
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat("es-ES", {
     style: "currency",
     currency: price.currency_code.toUpperCase(),
+    minimumFractionDigits: cents === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(price.amount);
 }
 

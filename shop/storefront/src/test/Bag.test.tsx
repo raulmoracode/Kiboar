@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Bag, type BagItem } from "../components/Bag";
-import { formatPrice } from "../lib/api";
 
 afterEach(cleanup);
 
@@ -89,12 +88,10 @@ describe("the filled bag", () => {
 
     expect(screen.queryByText(/Demo bag/)).toBeNull();
 
-    const original = screen.getByText(formatPrice({ amount: 378, currency_code: "eur" }));
+    const original = screen.getByText(/^378/);
     expect(original.className).toContain("line-through");
     expect(original.className).toContain("decoration-lime-300");
-    expect(
-      screen.getAllByText(formatPrice({ amount: 298, currency_code: "eur" })).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^298/).length).toBeGreaterThan(0);
   });
 
   it("has no axe violations", async () => {

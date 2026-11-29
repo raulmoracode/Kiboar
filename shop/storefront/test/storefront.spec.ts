@@ -108,7 +108,7 @@ test("opens a product and adds it to the bag", async ({ page }) => {
 
   const bag = page.getByRole("dialog", { name: "Bag" });
   await expect(bag).toBeVisible();
-  await expect(bag.getByText("€100.00")).toHaveCount(2);
+  await expect(bag.getByText(/^100/)).toHaveCount(2);
   await expect(bag.getByRole("button", { name: "Increase the quantity of Board 1" })).toBeVisible();
 });
 
@@ -146,7 +146,7 @@ test("uses the region currency", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Board 1", exact: true })).toBeVisible();
-  await expect(page.getByText("$120.00")).toBeVisible();
+  await expect(page.getByText(/^120/)).toContainText("US$");
 });
 
 test("disables the add button for a sold-out variant", async ({ page }) => {
@@ -368,7 +368,7 @@ test("marks a sold-out board in the catalogue", async ({ page }) => {
 
   const card = page.locator('a[href="?p=board-1"]');
   const badge = await card.getByText("Sold out").boundingBox();
-  const price = await card.getByText("€100.00").boundingBox();
+  const price = await card.getByText(/^100/).boundingBox();
   const title = await card.getByRole("heading", { level: 2 }).boundingBox();
   if (!badge || !price || !title) {
     throw new Error("The sold-out card should render its title, badge and price.");
