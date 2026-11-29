@@ -1,6 +1,7 @@
 import { site } from "@kiboar/links";
 import { useEffect, useRef } from "react";
-import { formatPrice, imageUrl, type Price } from "../lib/api";
+import { formatPrice, imageUrl, type Price as PriceValue } from "../lib/api";
+import { Price } from "./Price";
 import { productHref } from "./ProductCard";
 
 export interface BagItem {
@@ -9,7 +10,7 @@ export interface BagItem {
   handle: string;
   thumbnail: string | null;
   variantTitle: string | null;
-  price: Price;
+  price: PriceValue;
   quantity: number;
 }
 
@@ -48,6 +49,7 @@ export function Bag({
   onDecrease,
   onRemove,
   onOpenProduct,
+  onCheckout,
 }: {
   items: BagItem[];
   onClose: () => void;
@@ -56,6 +58,7 @@ export function Bag({
   onDecrease: (variantId: string) => void;
   onRemove: (variantId: string) => void;
   onOpenProduct: (handle: string) => void;
+  onCheckout: () => void;
 }) {
   const panel = useRef<HTMLElement>(null);
   const close = useRef(onClose);
@@ -236,12 +239,18 @@ export function Bag({
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
-                      <p className="font-mono text-[12px] text-zinc-300">
-                        {formatPrice({
+                      <Price
+                        price={{
                           amount: item.price.amount * item.quantity,
                           currency_code: item.price.currency_code,
-                        })}
-                      </p>
+                          ...(typeof item.price.original_amount === "number"
+                            ? {
+                                original_amount: item.price.original_amount * item.quantity,
+                              }
+                            : {}),
+                        }}
+                        className="text-[12px]"
+                      />
                       <button
                         type="button"
                         onClick={() => onRemove(item.variantId)}
@@ -265,14 +274,11 @@ export function Bag({
               </div>
               <button
                 type="button"
-                disabled
-                className="mt-4 h-10 w-full cursor-not-allowed rounded bg-zinc-700 text-[12px] font-medium text-zinc-500"
+                onClick={onCheckout}
+                className="mt-4 h-10 w-full rounded bg-zinc-100 text-[12px] font-medium text-[var(--kiboar-bg)] transition-colors hover:bg-lime-200"
               >
                 Checkout
               </button>
-              <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
-                Demo bag. Checkout is not connected to Medusa yet.
-              </p>
             </div>
           </>
         )}

@@ -108,7 +108,7 @@ test("opens a product and adds it to the bag", async ({ page }) => {
 
   const bag = page.getByRole("dialog", { name: "Bag" });
   await expect(bag).toBeVisible();
-  await expect(bag.getByText("€100.00")).toHaveCount(2);
+  await expect(bag.getByText(/^100/)).toHaveCount(2);
   await expect(bag.getByRole("button", { name: "Increase the quantity of Board 1" })).toBeVisible();
 });
 
@@ -146,7 +146,7 @@ test("uses the region currency", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Board 1", exact: true })).toBeVisible();
-  await expect(page.getByText("$120.00")).toBeVisible();
+  await expect(page.getByText(/^120/)).toContainText("US$");
 });
 
 test("disables the add button for a sold-out variant", async ({ page }) => {
@@ -219,7 +219,7 @@ test("links the shop header to Kiboar Studio", async ({ page }) => {
   }
 });
 
-test("shows two catalogue columns on mobile", async ({ page }) => {
+test("shows one catalogue column on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockShop(page);
   await page.goto("/");
@@ -227,15 +227,14 @@ test("shows two catalogue columns on mobile", async ({ page }) => {
   const cards = page.locator('a[href^="?p="]');
   await expect(cards.first()).toBeVisible();
 
-  const boxes = await Promise.all([0, 1, 2].map((index) => cards.nth(index).boundingBox()));
-  const [first, second, third] = boxes;
-  if (!first || !second || !third) {
-    throw new Error("The first three catalogue cards should be rendered.");
+  const [first, second] = await Promise.all([0, 1].map((index) => cards.nth(index).boundingBox()));
+  if (!first || !second) {
+    throw new Error("The first two catalogue cards should be rendered.");
   }
 
-  expect(Math.abs(first.y - second.y)).toBeLessThan(2);
-  expect(second.x).toBeGreaterThan(first.x);
-  expect(third.y).toBeGreaterThan(first.y);
+  expect(first.width).toBeGreaterThan(320);
+  expect(Math.abs(first.x - second.x)).toBeLessThan(2);
+  expect(second.y).toBeGreaterThan(first.y + first.height - 2);
 
   const title = await cards.first().locator("h2").boundingBox();
   const price = await cards.first().locator("p").boundingBox();
@@ -243,7 +242,7 @@ test("shows two catalogue columns on mobile", async ({ page }) => {
     throw new Error("The first catalogue card should render its title and price.");
   }
 
-  expect(Math.abs(price.y - title.y)).toBeLessThan(4);
+  expect(price.y).toBeLessThan(title.y + title.height);
   expect(price.x).toBeGreaterThan(first.x + first.width / 2);
 });
 
@@ -368,15 +367,15 @@ test("marks a sold-out board in the catalogue", async ({ page }) => {
 
   const card = page.locator('a[href="?p=board-1"]');
   const badge = await card.getByText("Sold out").boundingBox();
-  const price = await card.getByText("€100.00").boundingBox();
+  const price = await card.getByText(/^100/).boundingBox();
   const title = await card.getByRole("heading", { level: 2 }).boundingBox();
   if (!badge || !price || !title) {
     throw new Error("The sold-out card should render its title, badge and price.");
   }
 
-  expect(badge.x).toBeGreaterThan(title.x);
-  expect(badge.x + badge.width).toBeLessThanOrEqual(price.x + 1);
-  expect(Math.abs(badge.y - price.y)).toBeLessThan(10);
+  expect(badge.x).toBeGreaterThan(title.x + title.width);
+  expect(badge.x + badge.width).toBeLessThanOrEqual(price.x);
+  expect(Math.abs(badge.y - title.y)).toBeLessThan(10);
   await expect(page.locator('a[href="?p=board-2"]').getByText("Sold out")).toHaveCount(0);
 });
 
@@ -398,7 +397,8 @@ test("moves the primary action to the keyboard files when sold out", async ({ pa
   const files = page.getByRole("link", { name: /Keyboard files on GitHub/ });
 
   await expect(add).toBeDisabled();
-  await expect(add).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(add).toHaveClass(/bg-red-500\/10/);
+  await expect(add).toHaveClass(/text-red-300/);
   await expect(files).toHaveClass(/bg-zinc-100/);
 });
 

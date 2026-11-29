@@ -1,10 +1,13 @@
 export interface Price {
   amount: number;
   currency_code: string;
+  /** The price before a Medusa price list or sale, when one applies. */
+  original_amount?: number | null;
 }
 
 export interface CalculatedPrice {
   calculated_amount: number;
+  original_amount?: number | null;
   currency_code: string;
 }
 
@@ -122,6 +125,7 @@ export function variantPrice(variant: Variant | undefined, currency?: string): P
       return {
         amount: calculated.calculated_amount,
         currency_code: calculated.currency_code,
+        original_amount: calculated.original_amount ?? null,
       };
     }
   }
@@ -156,16 +160,36 @@ export function isVariantSoldOut(variant: Variant | undefined): boolean {
   );
 }
 
+/** A sold-out product can say it is coming back instead of reading as gone. */
+export function isRestockSoon(product: Product): boolean {
+  const value = product.metadata?.restock_status;
+  return typeof value === "string" && value.toLowerCase() === "soon";
+}
+
+/** A live product can carry the New arrival badge; stock states take priority. */
+export function isNewArrival(product: Product): boolean {
+  return product.metadata?.new_arrival === true;
+}
+
+/** A live product can warn that only a few units are left. */
+export function isLastUnits(product: Product): boolean {
+  return product.metadata?.last_units === true;
+}
+
 export function formatPrice(price: Price | null): string {
   if (!price) {
     return "—";
   }
 
-  const locale = typeof navigator === "undefined" ? "en" : navigator.language;
+  // The shop sells in EUR from Spain; keep the symbol after the amount. Whole
+  // amounts stay whole (219 €) and only a real cent value shows decimals.
+  const cents = Math.round(price.amount * 100) % 100;
 
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat("es-ES", {
     style: "currency",
     currency: price.currency_code.toUpperCase(),
+    minimumFractionDigits: cents === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
   }).format(price.amount);
 }
 

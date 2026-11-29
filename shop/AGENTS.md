@@ -63,9 +63,10 @@ let anyone build the same board, so the shop never gates the design.
   storefront resolves it against the Store API origin. Do not hardcode a board
   URL or firmware file in the storefront. The local file provider writes to
   `shop/static` (ignored by git); production needs object storage.
-- **The storefront bag is a demo.** It is stored in `localStorage` under a
-  versioned key, does not create a Medusa cart and has no checkout. Do not
-  document it as a working purchase flow.
+- **The storefront bag is client-side.** It is stored in `localStorage` under a
+  versioned key and does not create a Medusa cart. The `Checkout` screen is a UI
+  shell: it shows the summary and the form sections but does not take payment or
+  place an order. Do not document it as a working purchase flow.
 - **The storefront is separate from `web`.** `shop/storefront` is its own Vite
   app; do not import `web/` or `software/` code into it. Both front ends share
   `@kiboar/design`, `@kiboar/vite-config`, `@kiboar/tsconfig` and

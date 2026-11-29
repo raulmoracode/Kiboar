@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { firmwareUrl, formatPrice, keyboardFilesUrl, type Product, variantPrice } from "../lib/api";
+import {
+  firmwareUrl,
+  formatPrice,
+  isLastUnits,
+  isNewArrival,
+  isRestockSoon,
+  keyboardFilesUrl,
+  type Product,
+  variantPrice,
+} from "../lib/api";
 
 beforeEach(() => {
   vi.stubGlobal("navigator", { language: "en-US" });
@@ -28,9 +37,17 @@ const productWithFirmware = (value: unknown): Product => ({
 });
 
 describe("storefront prices", () => {
-  it("formats Medusa amounts as major units", () => {
-    expect(formatPrice({ amount: 189, currency_code: "eur" })).toContain("189.00");
-    expect(formatPrice({ amount: 59, currency_code: "eur" })).toContain("59.00");
+  it("formats Medusa amounts as major units with the currency after the amount", () => {
+    const whole = formatPrice({ amount: 189, currency_code: "eur" });
+    expect(whole).toContain("189");
+    expect(whole).not.toContain(",00");
+    expect(whole.trim().endsWith("€")).toBe(true);
+
+    const cents = formatPrice({ amount: 149.9, currency_code: "eur" });
+    expect(cents).toContain("149,90");
+    expect(cents.trim().endsWith("€")).toBe(true);
+
+    expect(formatPrice({ amount: 59, currency_code: "eur" })).toContain("59");
     expect(formatPrice(null)).toBe("—");
   });
 
@@ -45,7 +62,25 @@ describe("storefront prices", () => {
         },
         "eur",
       ),
-    ).toEqual({ amount: 149, currency_code: "eur" });
+    ).toEqual({ amount: 149, currency_code: "eur", original_amount: null });
+  });
+
+  it("keeps the original amount from a price list", () => {
+    expect(
+      variantPrice(
+        {
+          id: "var_1",
+          title: "Standard",
+          prices: [{ amount: 200, currency_code: "eur" }],
+          calculated_price: {
+            calculated_amount: 149,
+            original_amount: 200,
+            currency_code: "eur",
+          },
+        },
+        "eur",
+      ),
+    ).toEqual({ amount: 149, currency_code: "eur", original_amount: 200 });
   });
 
   it("falls back to the variant prices", () => {
@@ -59,6 +94,64 @@ describe("storefront prices", () => {
         "eur",
       ),
     ).toEqual({ amount: 189, currency_code: "eur" });
+  });
+});
+
+const productWithRestock = (value: unknown): Product => ({
+  id: "prod_1",
+  title: "Kiboar 60% HHKB",
+  handle: "kb60-hhkb",
+  description: null,
+  thumbnail: null,
+  metadata: value === undefined ? null : { restock_status: value },
+});
+
+const productWithArrival = (value: unknown): Product => ({
+  id: "prod_1",
+  title: "Kiboar 60% HHKB",
+  handle: "kb60-hhkb",
+  description: null,
+  thumbnail: null,
+  metadata: value === undefined ? null : { new_arrival: value },
+});
+
+const productWithLastUnits = (value: unknown): Product => ({
+  id: "prod_1",
+  title: "Kiboar 60% HHKB",
+  handle: "kb60-hhkb",
+  description: null,
+  thumbnail: null,
+  metadata: value === undefined ? null : { last_units: value },
+});
+
+describe("the restock state", () => {
+  it("reads the soon flag", () => {
+    expect(isRestockSoon(productWithRestock("soon"))).toBe(true);
+    expect(isRestockSoon(productWithRestock("Soon"))).toBe(true);
+  });
+
+  it("ignores other values and a missing flag", () => {
+    expect(isRestockSoon(productWithRestock("later"))).toBe(false);
+    expect(isRestockSoon(productWithRestock(undefined))).toBe(false);
+    expect(isRestockSoon(productWithRestock(42))).toBe(false);
+  });
+});
+
+describe("the new arrival state", () => {
+  it("reads the boolean flag", () => {
+    expect(isNewArrival(productWithArrival(true))).toBe(true);
+    expect(isNewArrival(productWithArrival(false))).toBe(false);
+    expect(isNewArrival(productWithArrival("true"))).toBe(false);
+    expect(isNewArrival(productWithArrival(undefined))).toBe(false);
+  });
+});
+
+describe("the last units state", () => {
+  it("reads the boolean flag", () => {
+    expect(isLastUnits(productWithLastUnits(true))).toBe(true);
+    expect(isLastUnits(productWithLastUnits(false))).toBe(false);
+    expect(isLastUnits(productWithLastUnits("true"))).toBe(false);
+    expect(isLastUnits(productWithLastUnits(undefined))).toBe(false);
   });
 });
 
