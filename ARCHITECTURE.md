@@ -32,6 +32,15 @@ flow, not a runtime.
   board definitions Studio reads stay in `software/boards/`; moving them is a
   separate change. The directory is the published home and starts empty: do not
   claim a keyboard file exists until it is there.
+- **The board catalogue lives in `packages/catalog`.** `boards.json` is the
+  single list of Kiboar keyboards: identity, the published design summary and
+  the initial shop listing. `web` reads it at build time and renders
+  `/keyboards` from the entries that have a design; `shop/seed.ts` projects the
+  entries that have a shop listing into Medusa, and the storefront and the POS
+  read Medusa at runtime. `software/boards` and `software/registry/index.json`
+  stay the electrical and runtime truth; a test keeps the catalogue, the
+  definitions and the registry aligned. Medusa owns live price and stock after
+  the seed.
 - **The library lives in `library/`.** For a clone install, the KiCad path
   variable `KIBOAR_ROOT` points at `<clone>/library` and `KIBOAR_3DMODELS` at
   `$KIBOAR_ROOT/3dmodels`; the library tables and model paths reference them.
@@ -64,8 +73,10 @@ flow, not a runtime.
   Studio also take `@kiboar/vite-config` for the Vite plugins and ports and
   `@kiboar/tsconfig` for their compiler options, from `packages/`; the POS keeps
   its Expo configuration. Web, the storefront and the docs site also use
-  `@kiboar/links` for the canonical repository, site and release URLs. Studio
-  adds its Tauri overrides in its own Vite config. They do not import each
+  `@kiboar/links` for the canonical repository, site and release URLs. Web and
+  the shop seed also read `@kiboar/catalog`, the single list of keyboards; that
+  is brand reference data, not a product's data layer. Studio adds its Tauri
+  overrides in its own Vite config. They do not import each
   other's pages or components, and the storefront talks to the Store API over
   HTTP.
 - **The shop build does not need a database.** `medusa build` compiles the
@@ -105,6 +116,7 @@ software/crates/        Rust, outside Turbo
 software/Cargo.toml     Cargo workspace
 packages/design/        @kiboar/design (base CSS and tokens)
 packages/links/         @kiboar/links (canonical repository and site URLs)
+packages/catalog/       @kiboar/catalog (the single list of Kiboar keyboards)
 packages/tsconfig/      @kiboar/tsconfig
 packages/vite-config/   @kiboar/vite-config
 web/                    @kiboar/web

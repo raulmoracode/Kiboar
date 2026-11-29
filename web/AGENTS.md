@@ -21,7 +21,6 @@ shop is the Medusa application in `shop/`, and this site points at it.
 - `src/components/Keyboard.tsx` — the drawn keyboard; the six lit keys are real links. The page word crossfades when it changes; the transition respects `prefers-reduced-motion`.
 - `src/components/LandingLayout.tsx` — the keyboard-first layout shared by the home page, the 404 and the three product pages; it keeps the keyboard and the links in the home position, makes the spacebar a link to the details and renders the page detail below the first screen.
 - `src/components/ProductLinks.tsx` — the six destination slots under the keyboard; the current page becomes Home, and Shop/Docs render as unavailable (`disabled`).
-- `src/data/boards.ts` — the board data mirrored from `software/boards`; update it when a definition changes, including each board's `shop` handle for the storefront link.
 - `src/data/products.ts` — the six destinations, their key and whether they are internal.
 - `src/lib/plain-click.ts` — the plain-click helper shared by the keyboard and the product links.
 - `src/styles.css` — the shared design entry from `@kiboar/design` plus the keyboard label crossfade.
@@ -53,11 +52,11 @@ shop is the Medusa application in `shop/`, and this site points at it.
   screen is identical to the home page: the keyboard, the links and the
   spacebar detail link must not move them (the detail follows the screen).
   The detail stays honest: Studio links the real release asset; the Keyboards
-  cards use the real definitions in `software/boards` and link to the intended
-  Shop product page (`/shop/?p=<handle>`), which is not a working checkout until
-  the storefront is deployed; the hardware files are not published yet; the
-  Library page states the library counts. Do not add invented screenshots or
-  prices.
+  cards come from `publishedKeyboards` in `@kiboar/catalog` and link to the
+  intended Shop product page (`/shop/?p=<handle>`), which is not a working
+  checkout until the storefront is deployed; the hardware files are not
+  published yet; the Library page states the library counts. Do not add invented
+  screenshots or prices.
 - **The current page becomes Home.** On a product page, the link for that page is
   replaced by Home and points at `/`; it keeps the slot's keyboard letter. The
   keyboard spells the page name and its letters are not links: only the links
@@ -68,7 +67,10 @@ shop is the Medusa application in `shop/`, and this site points at it.
   to the home page apart from the keyboard word.
 - **The shop is a separate product.** Do not import `shop/` code into `web/`;
   talk to its Store API over HTTP. Both apps share `@kiboar/design`,
-  `@kiboar/vite-config`, `@kiboar/tsconfig` and `@kiboar/links`, not screens.
+  `@kiboar/vite-config`, `@kiboar/tsconfig`, `@kiboar/links` and
+  `@kiboar/catalog`, not screens.
+- **The board list is shared.** Do not add a local board list to `web/`;
+  `/keyboards` renders `publishedKeyboards` from `@kiboar/catalog`.
 - **Shared code goes to `packages/`.** Do not copy a component or a type into
   `web/` when another product needs it; add it to a shared package instead.
 - **Static output only.** No server adapter, no runtime secret in the bundle.

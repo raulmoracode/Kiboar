@@ -36,7 +36,8 @@ pnpm --filter @kiboar/shop dev
 covering Spain (`es`) and its default 21% IVA rate, tax-inclusive EUR prices,
 the online and POS sales channels, the stock location, the shipping options, one
 publishable key per channel, the product types, collection, category tree and
-tags, and the six Kiboar boards with the photos in `shop/static`. It also removes
+tags, and the six Kiboar boards from `packages/catalog/boards.json` with the
+photos in `shop/static`. It also removes
 the unused Medusa `Default Sales Channel` when no products, orders or carts
 reference it. It prints the keys and writes them to `shop/seed-output.json`,
 which is ignored by git. The apps do not read that file at runtime: copy the

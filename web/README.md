@@ -39,7 +39,7 @@ index.html              Vite entry
 src/main.tsx            React root
 src/App.tsx             the router and keyboard shortcuts
 src/components/         Keyboard, LandingLayout, ProductLinks
-src/data/               boards and products
+src/data/               products
 src/lib/                the plain-click helper
 src/pages/              Home, Keyboards, Library, Studio and 404 pages
 src/styles.css          the shared design entry
@@ -58,10 +58,11 @@ second lockfile and no nested workspace.
 
 The base CSS and colour tokens come from `@kiboar/design`, the Vite plugins and
 ports from `@kiboar/vite-config`, the compiler options from `@kiboar/tsconfig`,
-and the canonical URLs from `@kiboar/links`, all in `packages/`. React, Vite,
-Tailwind and TypeScript versions come from the catalog. If a component or a type
-is needed by both `web` and another product, add it as a shared package instead
-of copying it; a component used by one product stays in that product.
+the canonical URLs from `@kiboar/links` and the board list from
+`@kiboar/catalog`, all in `packages/`. React, Vite, Tailwind and TypeScript
+versions come from the catalog. If a component or a type is needed by both `web`
+and another product, add it as a shared package instead of copying it; a
+component used by one product stays in that product.
 
 ## Deployment
 
