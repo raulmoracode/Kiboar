@@ -28,11 +28,12 @@ The module also exports the typed entries and the filters the consumers use:
 | `web` | `publishedKeyboards` | the next web deploy |
 | `shop/seed.ts` | `soldKeyboards` (through the JSON) | the next `seed` run |
 | storefront and POS | the Store API | the product exists in Medusa |
-| Studio | `software/boards` and the registry | the next Studio release |
+| Studio | the generated registry and `software/boards` | the next Studio release |
 
 Studio does not read this package. It reads `software/boards` and
-`software/registry/index.json`, which stay the electrical and runtime truth.
-A test keeps the catalogue and the registry aligned.
+`software/registry/index.json`, which stay the electrical and runtime truth. The
+registry board list is generated from the catalogue; a test fails when it is
+stale.
 
 ## Publishing a keyboard
 
@@ -55,14 +56,18 @@ Add `software/boards/<id>/rev<rev>.json` with the `kiboar.board/1` schema:
 `encoders` and `display`. This is what Studio reads to flash the board; the key
 matrix is authored here.
 
-### 3. Add the registry entry
+### 3. Generate the registry entry
 
-Add `{ "board_id", "hw_rev", "definition" }` to
-`software/registry/index.json`. The `definition` path is relative to
-`software/`. The catalogue test fails until this entry and the definition agree.
+Run the generator; do not edit `software/registry/index.json` by hand:
 
-> The board list will be generated from the catalogue in a follow-up. Until
-> then, this is the one manual step the generator will remove.
+```bash
+pnpm --filter @kiboar/catalog registry
+pnpm --filter @kiboar/catalog registry:check
+```
+
+The generator adds `board_id`, `hw_rev`, `definition`, `files_url` and
+`shop_url` for every published design, and preserves `mcus` and `firmware`. The
+catalogue test fails when the committed file is stale.
 
 ### 4. Add the catalogue entry
 
@@ -97,6 +102,7 @@ Run the checks for the products the change touches:
 
 ```bash
 pnpm --filter @kiboar/catalog test
+pnpm --filter @kiboar/catalog registry:check
 pnpm --filter @kiboar/web typecheck
 pnpm --filter @kiboar/web test
 pnpm --filter @kiboar/web build
@@ -106,8 +112,8 @@ pnpm --filter @kiboar/shop build
 pnpm lint
 ```
 
-The catalogue test checks the definition, the registry, unique ids and handles,
-the files URL and the commerce values.
+The catalogue test checks the definition, the generated registry, unique ids
+and handles, the files URL and the commerce values.
 
 ### 7. Publish after the merge
 

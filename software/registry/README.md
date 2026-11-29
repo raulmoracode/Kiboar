@@ -5,6 +5,20 @@ the MCUs, the board definitions and the firmware artefacts the application may
 offer. The application works offline and validates the definitions it reads;
 registry and firmware signature verification are still planned.
 
+## Generated board list
+
+The `boards` array is generated from `packages/catalog/boards.json`; do not edit
+it by hand. Each entry carries `board_id`, `hw_rev`, `definition`, `files_url`
+and `shop_url` (null when the board is not sold).
+
+```bash
+pnpm --filter @kiboar/catalog registry         # rewrite the board list
+pnpm --filter @kiboar/catalog registry:check   # fail when it is stale
+```
+
+`mcus` and `firmware` stay manual: the generator preserves them. The catalogue
+test also fails when the committed registry does not match the catalogue.
+
 ## Signatures
 
 Signature verification is not wired into the app yet.

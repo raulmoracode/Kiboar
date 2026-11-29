@@ -12,6 +12,8 @@
     "./boards.json": "./boards.json"
   },
   "scripts": {
+    "registry": "tsx scripts/generate-registry.ts",
+    "registry:check": "tsx scripts/generate-registry.ts --check",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -19,6 +21,7 @@
     "@kiboar/links": "workspace:*",
     "@kiboar/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "tsx": "^4.23.15",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

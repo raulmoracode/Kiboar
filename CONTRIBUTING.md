@@ -58,8 +58,8 @@ Rust and shop checks; KiCad 10 and `kicad-cli` stay on the host. See
 
 The single list of keyboards is
 [`packages/catalog/boards.json`](packages/catalog/boards.json). The full flow —
-hardware files, Studio definition, registry entry, catalogue entry, image and the
-checks — is in
+hardware files, Studio definition, generated registry, catalogue entry, image and
+the checks — is in
 [`packages/catalog/README.md`](packages/catalog/README.md#publishing-a-keyboard).
 
 Do not add a board list to `web/` or to the shop seed: both read the catalogue.
