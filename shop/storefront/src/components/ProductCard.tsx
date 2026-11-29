@@ -41,8 +41,8 @@ export function ProductCard({
         layout === "grid" ? "md:h-[calc((100vh-9rem)/3)]" : ""
       }`}
     >
-      <div className="flex items-baseline justify-between gap-2 px-3 pt-2.5 pb-2 sm:gap-4 sm:px-4 sm:pt-3.5 sm:pb-3">
-        <div className="flex min-w-0 items-baseline gap-2">
+      <div className="flex flex-col gap-1 px-3 pt-2.5 pb-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 sm:px-4 sm:pt-3.5 sm:pb-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-2">
           <Title className="line-clamp-2 min-w-0 text-[13px] leading-tight text-zinc-100 sm:line-clamp-1 sm:text-[14px]">
             {product.title}
           </Title>
@@ -58,7 +58,7 @@ export function ProductCard({
             </span>
           ) : null}
         </div>
-        <p className="shrink-0 text-right text-[11px] sm:text-[12px]">
+        <p className="shrink-0 self-end text-right text-[11px] sm:self-auto sm:text-[12px]">
           <Price price={productPrice(product, currency)} />
         </p>
       </div>

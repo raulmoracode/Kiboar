@@ -243,7 +243,7 @@ test("shows two catalogue columns on mobile", async ({ page }) => {
     throw new Error("The first catalogue card should render its title and price.");
   }
 
-  expect(Math.abs(price.y - title.y)).toBeLessThan(4);
+  expect(price.y).toBeGreaterThan(title.y + title.height);
   expect(price.x).toBeGreaterThan(first.x + first.width / 2);
 });
 
