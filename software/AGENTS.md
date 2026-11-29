@@ -19,6 +19,8 @@ other, and nothing in Studio may assume the board was bought.
 ## Layout
 
 - `app/` — `@kiboar/studio`: the React frontend and the Tauri shell.
+  - `app/src/components/KeyboardCard.tsx` — the selectable card: the preview
+    plus the GitHub and Shop links the registry provides.
   - `app/src-tauri/` — Rust shell: USB/HID enumeration, commands and the
     platform boundary.
 - `packages/core/` — `@kiboar/core`: pure TypeScript schema and validation for
