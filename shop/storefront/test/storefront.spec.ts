@@ -398,7 +398,8 @@ test("moves the primary action to the keyboard files when sold out", async ({ pa
   const files = page.getByRole("link", { name: /Keyboard files on GitHub/ });
 
   await expect(add).toBeDisabled();
-  await expect(add).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(add).toHaveClass(/bg-red-500\/10/);
+  await expect(add).toHaveClass(/text-red-300/);
   await expect(files).toHaveClass(/bg-zinc-100/);
 });
 

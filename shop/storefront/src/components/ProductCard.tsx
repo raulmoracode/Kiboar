@@ -58,10 +58,9 @@ export function ProductCard({
             </span>
           ) : null}
         </div>
-        <Price
-          price={productPrice(product, currency)}
-          className="shrink-0 text-right text-[11px] sm:text-[12px]"
-        />
+        <p className="shrink-0 text-right text-[11px] sm:text-[12px]">
+          <Price price={productPrice(product, currency)} />
+        </p>
       </div>
       <div
         className={`w-full overflow-hidden ${

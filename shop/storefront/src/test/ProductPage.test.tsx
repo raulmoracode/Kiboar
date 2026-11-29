@@ -75,7 +75,8 @@ describe("the product page", () => {
     const link = screen.getByRole("link", { name: /Keyboard files on GitHub/ });
 
     expect(add.hasAttribute("disabled")).toBe(true);
-    expect(add.className).toContain("border-white/10");
+    expect(add.className).toContain("border-red-400/30");
+    expect(add.className).toContain("text-red-300");
     expect(link.className).toContain("bg-zinc-100");
   });
 
@@ -92,7 +93,7 @@ describe("the product page", () => {
     const action = await screen.findByRole("button", { name: "Soon re-stock" });
     expect(action.hasAttribute("disabled")).toBe(true);
     expect(action.className).toContain("text-orange-300");
-    expect(screen.getAllByText("Soon re-stock")).toHaveLength(2);
+    expect(screen.getAllByText("Soon re-stock")).toHaveLength(1);
   });
 
   it("shows the original price struck when the variant has a sale", async () => {

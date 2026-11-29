@@ -273,17 +273,6 @@ export function ProductPage({
               <h1 className="min-w-0 text-[22px] leading-tight font-medium text-zinc-100">
                 {product.title}
               </h1>
-              {soldOut ? (
-                <span
-                  className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] tracking-[0.12em] uppercase ${
-                    restockSoon
-                      ? "border-orange-400/30 bg-orange-500/10 text-orange-300"
-                      : "border-red-400/30 bg-red-500/10 text-red-300"
-                  }`}
-                >
-                  {restockSoon ? "Soon re-stock" : "Sold out"}
-                </span>
-              ) : null}
               {specs.length > 0 ? (
                 <button
                   type="button"
@@ -296,7 +285,9 @@ export function ProductPage({
                 </button>
               ) : null}
             </div>
-            <Price price={price} className="shrink-0 text-[14px]" />
+            <p className="shrink-0 text-[14px]">
+              <Price price={price} />
+            </p>
           </div>
 
           {product.description ? (
@@ -336,7 +327,7 @@ export function ProductPage({
               soldOut
                 ? restockSoon
                   ? "cursor-not-allowed border border-orange-400/30 bg-orange-500/10 text-orange-300"
-                  : "cursor-not-allowed border border-white/10 bg-transparent text-zinc-500"
+                  : "cursor-not-allowed border border-red-400/30 bg-red-500/10 text-red-300"
                 : "bg-zinc-100 text-[var(--kiboar-bg)] hover:bg-lime-200 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-500"
             }`}
           >
