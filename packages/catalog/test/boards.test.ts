@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-import { repository } from "@kiboar/links";
+import { repository, site } from "@kiboar/links";
 import { describe, expect, it } from "vitest";
 
 import catalogue from "../boards.json";
@@ -12,6 +12,7 @@ import {
   schema,
   soldKeyboards,
 } from "../src/index";
+import { buildRegistry, type Registry } from "../src/registry";
 
 interface BoardDefinition {
   board_id: string;
@@ -21,11 +22,6 @@ interface BoardDefinition {
   matrix: { rows: number; cols: number };
   keys: unknown[];
   split: boolean;
-}
-
-interface Registry {
-  schema: string;
-  boards: { board_id: string; hw_rev: number; definition: string }[];
 }
 
 const root = resolve(process.cwd(), "../..");
@@ -86,7 +82,18 @@ describe("the board catalogue", () => {
 
       expect(entry, `${board.id} rev${board.hwRev} is missing from the registry`).toBeDefined();
       expect(`software/${entry?.definition}`).toBe(board.design.definition);
+      expect(entry?.files_url).toBe(board.design.files);
+      expect(entry?.shop_url).toBe(board.shop ? `${site}/shop/?p=${board.shop.handle}` : null);
     }
+  });
+
+  it("is generated from the catalogue", () => {
+    expect(registry).toEqual(
+      buildRegistry(keyboards, registry, {
+        generated: registry.generated,
+        siteUrl: site,
+      }),
+    );
   });
 
   it("links every published board to its published files", () => {

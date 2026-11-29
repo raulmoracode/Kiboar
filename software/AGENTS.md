@@ -40,7 +40,10 @@ other, and nothing in Studio may assume the board was bought.
   roadmap and [ADR-0004](docs/adr/0004-safety-principles-and-contracts.md).
 - **Bundled resources are part of the contract.** `registry/` and `boards/` are
   copied into the app's resource directory. If the catalog is empty in a
-  bundled build, check `Contents/Resources` before anything else.
+  bundled build, check `Contents/Resources` before anything else. The board list
+  in `registry/index.json` is generated from `packages/catalog`; run
+  `pnpm --filter @kiboar/catalog registry` after changing the catalogue and
+  never hand-edit it.
 - **The workspace root is the repository root.** There is no nested
   `pnpm-workspace.yaml` under `software/`. Use the root catalog for shared
   versions.

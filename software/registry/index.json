@@ -1,6 +1,6 @@
 {
   "schema": "kiboar.registry/1",
-  "generated": "2026-11-21",
+  "generated": "2026-11-29",
   "mcus": [
     {
       "id": "rp2040-zero",
@@ -16,17 +16,23 @@
     {
       "board_id": "kb60-hhkb",
       "hw_rev": 1,
-      "definition": "boards/kb60-hhkb/rev1.json"
+      "definition": "boards/kb60-hhkb/rev1.json",
+      "files_url": "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/kb60-hhkb",
+      "shop_url": "https://kiboar.raulmoracode.com/shop/?p=kb60-hhkb"
     },
     {
       "board_id": "macropad-6",
       "hw_rev": 1,
-      "definition": "boards/macropad-6/rev1.json"
+      "definition": "boards/macropad-6/rev1.json",
+      "files_url": "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/macropad-6",
+      "shop_url": "https://kiboar.raulmoracode.com/shop/?p=macropad-6"
     },
     {
       "board_id": "split-4x6",
       "hw_rev": 1,
-      "definition": "boards/split-4x6/rev1.json"
+      "definition": "boards/split-4x6/rev1.json",
+      "files_url": "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/split-4x6",
+      "shop_url": "https://kiboar.raulmoracode.com/shop/?p=kb-split"
     }
   ],
   "firmware": []

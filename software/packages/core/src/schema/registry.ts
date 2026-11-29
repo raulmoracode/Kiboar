@@ -45,6 +45,17 @@ export const boardEntrySchema = z.strictObject({
     (value) => value.endsWith(".json"),
     "expected a .json board definition",
   ),
+  /** GitHub tree URL for the published board files. */
+  files_url: z
+    .string()
+    .regex(/^https:\/\//, "expected an https URL")
+    .optional(),
+  /** Storefront product page; null when the board is not sold. */
+  shop_url: z
+    .string()
+    .regex(/^https:\/\//, "expected an https URL")
+    .nullable()
+    .optional(),
 });
 
 export const firmwareEntrySchema = z.strictObject({

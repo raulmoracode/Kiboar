@@ -37,10 +37,9 @@ flow, not a runtime.
   the initial shop listing. `web` reads it at build time and renders
   `/keyboards` from the entries that have a design; `shop/seed.ts` projects the
   entries that have a shop listing into Medusa, and the storefront and the POS
-  read Medusa at runtime. `software/boards` and `software/registry/index.json`
-  stay the electrical and runtime truth; a test keeps the catalogue, the
-  definitions and the registry aligned. Medusa owns live price and stock after
-  the seed.
+  read Medusa at runtime. `software/boards` stays the electrical truth and
+  `software/registry/index.json` is generated from the catalogue; the tests fail
+  when either drifts. Medusa owns live price and stock after the seed.
 - **The library lives in `library/`.** For a clone install, the KiCad path
   variable `KIBOAR_ROOT` points at `<clone>/library` and `KIBOAR_3DMODELS` at
   `$KIBOAR_ROOT/3dmodels`; the library tables and model paths reference them.
