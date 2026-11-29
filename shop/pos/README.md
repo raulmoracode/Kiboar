@@ -71,13 +71,27 @@ the stored token. The session survives a reload on a device; on the web preview
 it lasts for the tab. **Sign out** lives in Settings, and the guard sends the app
 back to sign-in.
 
-## Stock
+## Stock and badges
 
-The catalogue requests the computed `+variants.inventory_quantity`. A variant is
-sold out when it manages inventory, does not allow backorder and has no quantity
-left; a `null` quantity (stock not managed) stays available. A sold-out tile
-shows **Sold out**, is disabled and does not add to the cart; the catalogue
-handler also guards the add path.
+The catalogue requests the computed `+variants.inventory_quantity` and the
+product `metadata`. A variant is sold out when it manages inventory, does not
+allow backorder and has no quantity left; a `null` quantity (stock not managed)
+stays available. A sold-out tile is disabled and does not add to the cart; the
+catalogue handler also guards the add path.
+
+Each tile shows at most one badge above the title, the same states the
+storefront uses and from the same product metadata:
+
+| Badge | When | Can sell |
+| --- | --- | --- |
+| **Sold out** | sold out, no `restock_status` | no |
+| **Soon re-stock** | sold out and `metadata.restock_status: "soon"` | no |
+| **Last units** | in stock and `metadata.last_units: true` | yes |
+| **New arrival** | in stock and `metadata.new_arrival: true` | yes |
+
+A stock state wins over a marketing badge, and **Last units** wins over **New
+arrival**. The badge colours come from `@kiboar/design`: red for sold out,
+orange for re-stock, yellow for last units and Kiboar green for new arrival.
 
 ## Web preview
 

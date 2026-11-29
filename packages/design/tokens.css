@@ -13,6 +13,10 @@
   --kiboar-accent: #bef264;
   --kiboar-accent-soft: rgba(190, 242, 100, 0.12);
   --kiboar-accent-text: #0a0b0d;
+  --kiboar-warning: #fdba74;
+  --kiboar-warning-soft: rgba(253, 186, 116, 0.12);
+  --kiboar-caution: #fde047;
+  --kiboar-caution-soft: rgba(253, 224, 71, 0.12);
   --kiboar-danger: #f87171;
   --kiboar-danger-soft: rgba(248, 113, 113, 0.12);
 }

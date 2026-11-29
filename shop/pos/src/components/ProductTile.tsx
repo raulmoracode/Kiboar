@@ -1,22 +1,38 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { type CatalogueItem, imageUrl } from "@/lib/catalogue";
+import { type CatalogueBadge, type CatalogueItem, imageUrl } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/format";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
 
+const badges: Record<CatalogueBadge, { label: string; color: string; background: string }> = {
+  "sold-out": { label: "Sold out", color: colors.danger, background: colors.dangerSoft },
+  restock: { label: "Soon re-stock", color: colors.warning, background: colors.warningSoft },
+  "last-units": { label: "Last units", color: colors.caution, background: colors.cautionSoft },
+  "new-arrival": { label: "New arrival", color: colors.accent, background: colors.accentSoft },
+};
+
+function actionLabel(item: CatalogueItem): string {
+  if (item.badge === "restock") {
+    return `${item.title} is out of stock, re-stock soon`;
+  }
+
+  return item.soldOut ? `${item.title} is sold out` : `Add ${item.title} to cart`;
+}
+
 export function ProductTile({ item, onAdd }: { item: CatalogueItem; onAdd: () => void }) {
   const photo = imageUrl(item.thumbnail);
+  const badge = item.badge ? badges[item.badge] : null;
 
   return (
     <Pressable
       accessibilityHint={item.soldOut ? undefined : "Adds one to the current sale"}
-      accessibilityLabel={item.soldOut ? `${item.title} is sold out` : `Add ${item.title} to cart`}
+      accessibilityLabel={actionLabel(item)}
       accessibilityRole="button"
       accessibilityState={{ disabled: item.soldOut }}
       disabled={item.soldOut}
       onPress={item.soldOut ? undefined : onAdd}
       style={({ pressed }) => [
         styles.tile,
-        item.soldOut ? styles.soldOutTile : null,
+        item.badge === "sold-out" ? styles.soldOutTile : null,
         pressed && !item.soldOut ? styles.pressed : null,
       ]}
     >
@@ -33,14 +49,19 @@ export function ProductTile({ item, onAdd }: { item: CatalogueItem; onAdd: () =>
         )}
       </View>
       <View style={styles.body}>
+        {badge ? (
+          <View
+            style={[styles.badge, { backgroundColor: badge.background, borderColor: badge.color }]}
+          >
+            <Text style={[styles.badgeLabel, { color: badge.color }]}>{badge.label}</Text>
+          </View>
+        ) : null}
         <Text numberOfLines={2} style={styles.title}>
           {item.title}
         </Text>
         <View style={styles.footer}>
           <Text style={styles.price}>{formatMoney(item.unitAmount, item.currency)}</Text>
-          {item.soldOut ? (
-            <Text style={styles.soldOut}>Sold out</Text>
-          ) : (
+          {item.soldOut ? null : (
             <View style={styles.add}>
               <Text style={styles.addLabel}>+</Text>
             </View>
@@ -74,6 +95,19 @@ const styles = StyleSheet.create({
   },
   photo: { height: "100%", width: "100%" },
   body: { gap: spacing.sm, padding: spacing.md },
+  badge: {
+    alignSelf: "flex-start",
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+  },
+  badgeLabel: {
+    fontFamily: typography.eyebrow.fontFamily,
+    fontSize: 9,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
   title: {
     color: colors.text,
     fontFamily: typography.body.fontFamily,
@@ -94,12 +128,4 @@ const styles = StyleSheet.create({
     width: 30,
   },
   addLabel: { color: colors.accent, fontFamily: typography.mono.fontFamily, fontSize: 15 },
-  soldOut: {
-    color: colors.danger,
-    fontFamily: typography.body.fontFamily,
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-  },
 });

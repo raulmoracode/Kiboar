@@ -18,6 +18,10 @@ export declare const kiboarColors: {
   readonly accent: "#bef264";
   readonly accentSoft: "rgba(190, 242, 100, 0.12)";
   readonly accentText: "#0a0b0d";
+  readonly warning: "#fdba74";
+  readonly warningSoft: "rgba(253, 186, 116, 0.12)";
+  readonly caution: "#fde047";
+  readonly cautionSoft: "rgba(253, 224, 71, 0.12)";
   readonly danger: "#f87171";
   readonly dangerSoft: "rgba(248, 113, 113, 0.12)";
 };
