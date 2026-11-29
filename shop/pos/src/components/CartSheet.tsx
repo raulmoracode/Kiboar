@@ -210,8 +210,9 @@ export function CartSheet() {
                       </Text>
                       <QuantityStepper
                         max={line.limit}
+                        onDecrease={() => cart.step(line.id, -1)}
+                        onIncrease={() => cart.step(line.id, 1)}
                         quantity={line.quantity}
-                        onChange={(quantity) => cart.setQuantity(line.id, quantity)}
                       />
                     </View>
 

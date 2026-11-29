@@ -82,7 +82,8 @@ catalogue handler also guards the add path.
 The same number caps the cart: a line never holds more units than the shop has,
 the stepper's `+` is disabled at the limit, and adding a product that is already
 at its maximum leaves the line untouched. A variant that allows backorder has no
-cap.
+cap. Holding `−` or `+` keeps stepping until the control is released; a tap
+still moves one unit.
 
 Each tile shows at most one badge above the title, the same states the
 storefront uses and from the same product metadata:

@@ -3,30 +3,33 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { QuantityStepper } from "./QuantityStepper";
 
 describe("QuantityStepper", () => {
-  it("stops increasing at the units on hand", async () => {
-    const onChange = jest.fn();
-    await render(<QuantityStepper max={2} onChange={onChange} quantity={2} />);
+  it("disables increase at the units on hand", async () => {
+    await render(
+      <QuantityStepper max={2} onDecrease={jest.fn()} onIncrease={jest.fn()} quantity={2} />,
+    );
 
-    const increase = screen.getByRole("button", { name: "Increase quantity" });
-    expect(increase).toBeDisabled();
-
-    fireEvent.press(increase);
-    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Increase quantity" })).toBeDisabled();
   });
 
-  it("increases while there is stock left", async () => {
-    const onChange = jest.fn();
-    await render(<QuantityStepper max={3} onChange={onChange} quantity={2} />);
+  it("disables decrease at one", async () => {
+    await render(
+      <QuantityStepper max={null} onDecrease={jest.fn()} onIncrease={jest.fn()} quantity={1} />,
+    );
 
-    fireEvent.press(screen.getByRole("button", { name: "Increase quantity" }));
-    expect(onChange).toHaveBeenCalledWith(3);
+    expect(screen.getByRole("button", { name: "Decrease quantity" })).toBeDisabled();
   });
 
-  it("has no cap when the product does not manage stock", async () => {
-    const onChange = jest.fn();
-    await render(<QuantityStepper max={null} onChange={onChange} quantity={9} />);
+  it("steps once per tap", async () => {
+    const onIncrease = jest.fn();
+    const onDecrease = jest.fn();
+    await render(
+      <QuantityStepper max={3} onDecrease={onDecrease} onIncrease={onIncrease} quantity={2} />,
+    );
 
     fireEvent.press(screen.getByRole("button", { name: "Increase quantity" }));
-    expect(onChange).toHaveBeenCalledWith(10);
+    fireEvent.press(screen.getByRole("button", { name: "Decrease quantity" }));
+
+    expect(onIncrease).toHaveBeenCalledTimes(1);
+    expect(onDecrease).toHaveBeenCalledTimes(1);
   });
 });

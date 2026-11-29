@@ -71,7 +71,8 @@ bottom sheet. Each line has the product photo and name (both link back to the
 product), a quantity stepper and the line total. The `−` stops at 1; the red
 trash button removes the whole line, whatever the quantity. The `+` stops at the
 units in stock and the line then reads `Only N left`; adding the same product
-again never goes past that cap either.
+again never goes past that cap either. Holding `−` or `+` keeps stepping, and
+keyboard activation still moves one step per press.
 The footer shows the subtotal and a `Checkout` button that opens `?checkout=1`.
 The checkout screen repeats the summary and shows the contact, delivery and
 payment sections; payment is not connected and the order action stays disabled.

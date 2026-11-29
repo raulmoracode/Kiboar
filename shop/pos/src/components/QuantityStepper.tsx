@@ -1,36 +1,54 @@
 import { StyleSheet, Text, View } from "react-native";
+import { useRepeat } from "@/lib/use-repeat";
 import { colors, fonts, spacing } from "@/theme/tokens";
 import { Button } from "./Button";
+
+function StepButton({
+  label,
+  sign,
+  disabled,
+  onStep,
+}: {
+  label: string;
+  sign: string;
+  disabled: boolean;
+  onStep: () => void;
+}) {
+  const repeat = useRepeat(onStep);
+
+  return (
+    <Button
+      {...repeat}
+      accessibilityLabel={label}
+      disabled={disabled}
+      label={sign}
+      size="compact"
+      variant="ghost"
+    />
+  );
+}
 
 export function QuantityStepper({
   quantity,
   max = null,
-  onChange,
+  onDecrease,
+  onIncrease,
 }: {
   quantity: number;
   /** Units on hand; the increase control stops at it. `null` means no cap. */
   max?: number | null;
-  onChange: (quantity: number) => void;
+  onDecrease: () => void;
+  onIncrease: () => void;
 }) {
-  const atMax = max !== null && quantity >= max;
-
   return (
     <View style={styles.row}>
-      <Button
-        accessibilityLabel="Decrease quantity"
-        label="−"
-        onPress={() => onChange(quantity - 1)}
-        size="compact"
-        variant="ghost"
-      />
+      <StepButton disabled={quantity <= 1} label="Decrease quantity" onStep={onDecrease} sign="−" />
       <Text style={styles.quantity}>{quantity}</Text>
-      <Button
-        accessibilityLabel="Increase quantity"
-        disabled={atMax}
-        label="+"
-        onPress={() => onChange(quantity + 1)}
-        size="compact"
-        variant="ghost"
+      <StepButton
+        disabled={max !== null && quantity >= max}
+        label="Increase quantity"
+        onStep={onIncrease}
+        sign="+"
       />
     </View>
   );

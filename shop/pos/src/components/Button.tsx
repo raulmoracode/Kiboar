@@ -5,6 +5,8 @@ import { colors, fonts, radius, spacing } from "@/theme/tokens";
 interface Props {
   label: string;
   onPress: () => void;
+  onPressIn?: () => void;
+  onPressOut?: () => void;
   variant?: "primary" | "ghost" | "danger";
   size?: "regular" | "compact";
   disabled?: boolean;
@@ -14,6 +16,8 @@ interface Props {
 export function Button({
   label,
   onPress,
+  onPressIn,
+  onPressOut,
   variant = "primary",
   size = "regular",
   disabled = false,
@@ -27,6 +31,8 @@ export function Button({
       disabled={disabled}
       hitSlop={6}
       onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       style={({ pressed }) => [
         styles.base,
         size === "compact" ? styles.compact : styles.regular,

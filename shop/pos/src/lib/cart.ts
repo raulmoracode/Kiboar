@@ -45,6 +45,13 @@ export function setQuantity(lines: readonly CartLine[], id: string, quantity: nu
   );
 }
 
+/** Moves one line by `delta`, respecting its stock cap. */
+export function stepLine(lines: readonly CartLine[], id: string, delta: number): CartLine[] {
+  const line = lines.find((candidate) => candidate.id === id);
+
+  return line ? setQuantity(lines, id, line.quantity + delta) : [...lines];
+}
+
 export function cartTotal(lines: readonly CartLine[]): number {
   return lines.reduce((total, line) => total + line.unitAmount * line.quantity, 0);
 }
