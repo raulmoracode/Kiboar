@@ -101,6 +101,14 @@ A stock state wins over a marketing badge, and **Last units** wins over **New
 arrival**. The badge colours come from `@kiboar/design`: red for sold out,
 orange for re-stock, yellow for last units and Kiboar green for new arrival.
 
+## Prices
+
+`formatMoney` is the only place the till turns an amount into text, and it
+matches the storefront: prices read from Spain, with the symbol after the amount
+and no decimals for whole amounts (`149 €`, `12.490 €`). Only a real cent value
+shows decimals (`149,90 €`). Medusa returns major units, so the formatter never
+divides by 100.
+
 ## Web preview
 
 The web target is enabled because Expo Router supports it and it is the fastest
