@@ -17,6 +17,7 @@
     "dev:storefront": "node scripts/dev.mjs storefront",
     "dev:pos": "node scripts/dev.mjs pos",
     "dev:studio": "pnpm --filter @kiboar/studio tauri dev",
+    "dev:stop": "node scripts/dev.mjs stop",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "typecheck": "turbo run typecheck",

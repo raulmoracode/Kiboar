@@ -148,6 +148,7 @@ version drift; Turborepo is the task runner, not the version manager.
 | `pnpm dev:storefront` | Start PostgreSQL, Medusa and the storefront |
 | `pnpm dev:pos` | Start PostgreSQL, Medusa and the POS |
 | `pnpm dev:studio` | Start the desktop Studio application |
+| `pnpm dev:stop` | Stop the dev servers from any terminal, including processes a closed terminal orphaned; the PostgreSQL container keeps running |
 | `pnpm library` | Run every KiCad library check |
 | `pnpm test:rust` | Run the Rust unit tests |
 | `pnpm check` | Library + JavaScript + Rust checks |

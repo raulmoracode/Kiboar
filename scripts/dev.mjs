@@ -414,8 +414,105 @@ async function shutdown(exitCode = 0) {
   process.exit(exitCode);
 }
 
+const DEV_PORTS = [...new Set(Object.values(DEFINITIONS).map((service) => service.port))];
+
+function readPids(result, tool) {
+  if (result.error) {
+    throw new Error(`Could not run ${tool} to find the running dev servers.`);
+  }
+  return (result.stdout ?? "")
+    .split("\n")
+    .map((line) => Number.parseInt(line, 10))
+    .filter((pid) => Number.isInteger(pid));
+}
+
+function listeningPids(port) {
+  return readPids(
+    spawnSync("lsof", ["-ti", `tcp:${port}`, "-sTCP:LISTEN"], { encoding: "utf8" }),
+    "lsof",
+  );
+}
+
+function wrapperPids(service) {
+  return readPids(
+    spawnSync("pgrep", ["-f", `pnpm ${service.args.join(" ")}`], { encoding: "utf8" }),
+    "pgrep",
+  );
+}
+
+// A supervisor that dies without `shutdown()` — `kill -9`, an editor crash, a
+// terminal closed by an older version — leaves the detached children behind
+// with PPID 1. Find them by the port they hold and by their pnpm wrapper.
+function runningDevPids() {
+  const found = new Map();
+  const add = (pid, label) => {
+    if (!found.has(pid)) {
+      found.set(pid, label);
+    }
+  };
+
+  for (const service of Object.values(DEFINITIONS)) {
+    for (const pid of listeningPids(service.port)) {
+      add(pid, service.label);
+    }
+    for (const pid of wrapperPids(service)) {
+      add(pid, service.label);
+    }
+  }
+
+  return found;
+}
+
+function signalPid(pid, signal) {
+  try {
+    process.kill(pid, signal);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function stop() {
+  const targets = runningDevPids();
+  if (targets.size === 0) {
+    console.log(`${bold("Nothing to stop.")} The Kiboar dev ports are free.`);
+    return;
+  }
+
+  console.log(dim("Stopping the Kiboar dev servers..."));
+  for (const [pid, label] of targets) {
+    if (signalPid(pid, "SIGTERM")) {
+      console.log(`  ${label.padEnd(12)} ${dim(`pid ${pid}`)}`);
+    }
+  }
+
+  await sleep(1500);
+
+  for (const [pid, label] of runningDevPids()) {
+    if (signalPid(pid, "SIGKILL")) {
+      console.log(`  ${label.padEnd(12)} ${dim(`pid ${pid}`)} ${red("ignored SIGTERM")}`);
+    }
+  }
+
+  await sleep(500);
+
+  const busy = DEV_PORTS.filter((port) => listeningPids(port).length > 0);
+  if (busy.length > 0) {
+    console.error(`${red("✖")} Still in use: ${busy.join(", ")}. Stop those processes by hand.`);
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(dim("Stopped."));
+}
+
 async function main() {
   const groupName = process.argv[2] ?? "all";
+  if (groupName === "stop") {
+    await stop();
+    return;
+  }
+
   const selected = resolveGroup(groupName);
 
   checkEnvironment(selected);
@@ -464,6 +561,9 @@ async function main() {
 
 process.on("SIGINT", () => void shutdown());
 process.on("SIGTERM", () => void shutdown());
+// Closing the terminal or the editor tab sends SIGHUP. Without this handler the
+// supervisor dies silently and the detached dev servers are left orphaned.
+process.on("SIGHUP", () => void shutdown());
 
 main().catch((error) => {
   console.error(`${red("✖")} ${error.message}`);

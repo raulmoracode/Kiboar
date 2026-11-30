@@ -90,6 +90,7 @@ pnpm dev:api         # PostgreSQL + Medusa
 pnpm dev:storefront  # PostgreSQL + Medusa + storefront
 pnpm dev:pos         # PostgreSQL + Medusa + POS
 pnpm dev:studio      # desktop app (Tauri)
+pnpm dev:stop        # stop every dev server, even one a closed terminal left behind
 pnpm --filter @kiboar/shop build       # no database needed
 ```
 
@@ -98,7 +99,9 @@ PostgreSQL container that `shop/.env` points at, then prints only the URL table.
 Service output is written to `.dev-logs/<service>.log`; Docker and Colima stay
 quiet unless they fail. The `dev:*` commands start only what a product needs:
 `dev:shop` brings up PostgreSQL, Medusa, the storefront and the POS; `dev:api`
-stops at Medusa. `Ctrl+C` stops the servers and the container it started. The
+stops at Medusa. `Ctrl+C` stops the servers and the container it started.
+`pnpm dev:stop` stops the dev servers from any terminal, including the ones a
+closed terminal left behind; it leaves the PostgreSQL container running. The
 command expects the three local env files from the product READMEs; when one is
 missing it says which copy command to run.
 
