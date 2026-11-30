@@ -14,7 +14,7 @@ flow, not a runtime.
 | Web | `web/` | Vite 8, React 19, the Tailwind 4 base from `@kiboar/design` | The public front door that brings the brand together |
 | KiCad library | `library/symbols/`, `library/footprints/`, `library/3dmodels/`, `library/lib-table-files/`, `library/pcm/`, `library/tools/` | KiCad 10, Python standard library | The official library, published so anyone can design and build a board |
 | Kiboar Studio | `software/` | Tauri 2, React, TypeScript, Rust | Manages a Kiboar board: detects, flashes and (after 0.1) remaps it, bought or self-built |
-| Documentation | `docs/` | Astro 7, Fumadocs, React | How to install the library, build a board, flash it and what the licences allow |
+| Documentation | `docs/` | Astro 7, Fumadocs, React | How to install the library, use the components and what the licences allow |
 
 ## Boundaries
 
@@ -35,9 +35,10 @@ flow, not a runtime.
 - **The board catalogue lives in `packages/catalog`.** `boards.json` is the
   single list of Kiboar keyboards: identity, the published design summary and
   the initial shop listing. `web` reads it at build time and renders
-  `/keyboards` from the entries that have a design; `shop/seed.ts` projects the
-  entries that have a shop listing into Medusa, and the storefront and the POS
-  read Medusa at runtime. `software/boards` stays the electrical truth and
+  `/keyboards` from the entries that have a design;
+  `shop/src/scripts/seed.ts` projects the entries that have a shop listing into
+  Medusa, and the storefront and the POS read Medusa at runtime.
+  `software/boards` stays the electrical truth and
   `software/registry/index.json` is generated from the catalogue; the tests fail
   when either drifts. Medusa owns live price and stock after the seed.
 - **The library lives in `library/`.** For a clone install, the KiCad path

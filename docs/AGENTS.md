@@ -8,10 +8,11 @@ there apply here and are not repeated.
 
 A static documentation site for Kiboar: the official KiCad library, how to use
 it and the licences. Studio is documented in its own README and on the web
-`/studio` page. It covers both paths, buying an assembled keyboard or building
-your own. Built with Astro 7 and Fumadocs. English is served at `/docs` and
-Spanish at `/es/docs`. It is the `kiboar-docs` package in the root pnpm workspace
-and is configured to deploy to Vercel from the `docs` Root Directory.
+`/studio` page. Buying is the shop's path and flashing is Studio's; this site
+documents the library. Built with Astro 7 and Fumadocs. English is served at
+`/docs` and Spanish at `/es/docs`. It is the `kiboar-docs` package in the root
+pnpm workspace and is configured to deploy to Vercel from the `docs` Root
+Directory.
 
 ## Layout
 

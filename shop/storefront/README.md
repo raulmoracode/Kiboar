@@ -28,7 +28,7 @@ non-GitHub URL hides it. When `firmware_url` is set, a **Download official
 firmware** button appears below the GitHub button. When the product metadata has
 `mcu`, `case`, `keys` or `layout`, a circled lime **i** next to the title opens a
 **Specifications** dialog with those values. Every page shows a banner under the
-header, **Every Kiboar board can be flashed and remapped with Kiboar Studio**,
+header, **Every Kiboar board can be flashed with Kiboar Studio**,
 which links to the public `/studio` page. Below the details, a **More boards**
 heading and three other boards link to their pages; the pick is seeded by the
 current handle, so the same board always shows the same three. The document title

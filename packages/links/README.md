@@ -31,7 +31,8 @@ repository paths and release assets, plus grouped `studio`, `library` and
 ## Boundaries
 
 - URLs and tiny path helpers only. No React, no product data and no build step.
-- The Studio tag and asset names must match the published release and
-  `.github/workflows/studio-release.yml`.
+- The Studio tag and asset name must match the published release. The release
+  workflow builds a universal DMG, while 0.1.0 is an Apple Silicon build; update
+  this package's asset name when a workflow-built release replaces it.
 - A product-specific URL stays in that product; this package is for links that
   more than one product needs.

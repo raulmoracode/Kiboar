@@ -57,7 +57,7 @@ export function LibraryPage({ onNavigate }: { onNavigate: (href: string) => void
         <InstallCard
           href={PCM}
           label="PCM package"
-          line="Install the official parts from KiCad's Plugin and Content Manager."
+          line="Build the PCM ZIP and install it from KiCad's Plugin and Content Manager."
           action="Install with PCM"
         />
         <InstallCard

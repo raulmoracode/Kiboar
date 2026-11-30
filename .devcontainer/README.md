@@ -11,7 +11,8 @@ host setup in `CONTRIBUTING.md` still works.
 - `pnpm lint` and `pnpm lint:rust` (Biome, rustfmt, clippy).
 - `pnpm test:rust` and `pnpm check:rust`.
 - `pnpm dev:shop`: the compose service starts inside the container's Docker
-  engine, so `localhost:5433` keeps working as it does on a host.
+  engine, so `localhost:5432` (or the port in `shop/.env`) keeps working as it
+  does on a host.
 
 ## What it does not cover
 

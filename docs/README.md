@@ -2,8 +2,8 @@
 
 Documentation for Kiboar: the official KiCad library, how to use it and the
 licences. Studio is documented in [`../software/README.md`](../software/README.md)
-and on the web `/studio` page. It covers both paths, buying an assembled
-keyboard or building your own.
+and on the web `/studio` page. Buying is the shop's path and flashing is
+Studio's; this site documents the library.
 
 The site is intended for <https://kiboar.raulmoracode.com/docs>, built with
 Astro 7 and Fumadocs; it is not deployed yet. English is the default locale at

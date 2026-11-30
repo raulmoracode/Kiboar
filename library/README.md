@@ -8,8 +8,9 @@ LEDs and the small parts around them. Keyswitch footprints and models are being
 redesigned and are not part of this version.
 
 The library is one of the products in the [Kiboar repository](../README.md).
-It is distributed as a PCM ZIP and as a clone with library tables, and it is not
-an npm package. Agent rules: [`AGENTS.md`](AGENTS.md). Architecture and product
+It is distributed as source in this repository (the clone route, with library
+tables) and as a PCM ZIP you build with the bundled tool. It is not an npm
+package. Agent rules: [`AGENTS.md`](AGENTS.md). Architecture and product
 boundaries: [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 ## Requirements
@@ -25,7 +26,7 @@ schema.
 
 From the repository root:
 
-1. Build the package (or use the ZIP attached to a release):
+1. Build the package:
    ```bash
    python3 library/tools/build_pcm.py
    ```
@@ -44,8 +45,8 @@ the other variant instead:
 python3 library/tools/build_pcm.py --no-prefix   # dist/Kiboar-<version>-no-prefix.zip
 ```
 
-The package is not in the official PCM repository yet; the release is tracked in
-the issue tracker.
+The package is not in the official PCM repository yet; the first release is
+tracked in the issue tracker.
 
 ### Clone
 
