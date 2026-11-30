@@ -65,7 +65,9 @@ function FirmwareUpload({ value, onChange }: FirmwareUploadProps) {
   const fileName = value?.split("/").pop()?.replace(/^\d+-/, "");
 
   return (
-    <div className="flex flex-col gap-2">
+    // The custom-fields zone stacks fields with `gap-y-2`; give this block the
+    // same breathing room the rest of the edit drawer uses between groups.
+    <div className="mt-6 flex flex-col gap-2">
       <input
         ref={filePicker}
         type="file"
