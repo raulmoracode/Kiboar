@@ -7,7 +7,7 @@ import { FlashAction } from "./components/FlashAction";
 import { KeyboardGrid } from "./components/KeyboardGrid";
 import type { BoardInfo } from "./lib/bindings/BoardInfo";
 import type { BoardSummary } from "./lib/bindings/BoardSummary";
-import { boardKey, useStudioStore } from "./store";
+import { boardKey, useStudioStore } from "./lib/store";
 
 export default function App() {
   const devices = useStudioStore((state) => state.devices);

@@ -8,6 +8,6 @@ export default getViteConfig({
   plugins: [react()],
   test: {
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}", "test/**/*.vitest.{ts,tsx}"],
+    include: ["test/**/*.test.{ts,tsx}", "test/**/*.vitest.{ts,tsx}"],
   },
 });
