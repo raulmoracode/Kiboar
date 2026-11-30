@@ -20,7 +20,7 @@ Tauri-specific overrides stay in `app/vite.config.ts`.
 
 | Stage | What it is | Status |
 | --- | --- | --- |
-| **0.1 MVP** | Safe flasher on macOS: detect, choose board, inspect UF2, confirm, write, cancel | Implemented; DMG build works; release and hardware test pending |
+| **0.1 MVP** | Safe flasher on macOS: detect, choose board, inspect UF2, confirm, write, cancel | Implemented; DMG build works; 0.1.0 release published unsigned; hardware test pending |
 | **0.2 Identity** | Minimal firmware, PID, post-flash re-enumeration, official signature | Not started |
 | **0.3 Layout** | Read-only 2D layout and local `board.json` import | Not started |
 | **1.0 Remap** | VIA integration first; own implementation only if needed | Not started |

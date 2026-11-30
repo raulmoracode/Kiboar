@@ -20,7 +20,7 @@ export const products: readonly Product[] = [
   {
     name: "Studio",
     href: "/studio",
-    line: "Flash and configure.",
+    line: "Flash and verify.",
     key: "b",
     internal: true,
   },

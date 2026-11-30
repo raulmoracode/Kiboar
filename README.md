@@ -16,8 +16,8 @@ customise their own.
 Buying and building are both first-class. The shop is being built to sell the
 assembled keyboards: today it lists the catalogue and the storefront, and
 checkout is not connected yet. The library and the documentation make the other
-path possible; Kiboar Studio flashes and configures a board whichever way you
-got it. The web site brings the whole brand together.
+path possible; Kiboar Studio flashes a board whichever way you got it. The web
+site brings the whole brand together.
 
 | Product | Path | README | What it is |
 | --- | --- | --- | --- |
@@ -25,12 +25,13 @@ got it. The web site brings the whole brand together.
 | Web | `web/` | [`web/README.md`](web/README.md) | The public front door: the brand, the keyboards, the docs, Studio and the shop in one place |
 | KiCad library | `library/` | [`library/README.md`](library/README.md) | The official library Kiboar designs with, published so you can design and build your own board: 145 symbols and 173 footprints in 26 libraries |
 | Kiboar Studio | `software/` | [`software/README.md`](software/README.md) | Manages a Kiboar keyboard: detects, flashes and — after 0.1 — remaps it, bought or self-built |
-| Documentation | `docs/` | [`docs/README.md`](docs/README.md) | How to install the library, build a board and what the licences allow; Studio and the shop have their own READMEs |
+| Documentation | `docs/` | [`docs/README.md`](docs/README.md) | How to install the library, use the components and what the licences allow; Studio and the shop have their own READMEs |
 
 The public surfaces are designed to share one domain: `/` is the web site,
 `/docs` the documentation and `/shop` the Medusa store. The library is published
-as a PCM ZIP and in this repository; Studio is a desktop application. The
-routing each one needs is in [`ARCHITECTURE.md`](ARCHITECTURE.md#deployment).
+in this repository and can be built as a PCM ZIP; Studio is a desktop
+application. The routing each one needs is in
+[`ARCHITECTURE.md`](ARCHITECTURE.md#deployment).
 Today the only published artefact is the Studio 0.1.0 release; the web, docs and
 shop deployments are not live.
 
@@ -130,7 +131,8 @@ contains its README and starts empty. The board definitions Studio reads stay in
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to contribute and what a pull
   request must include.
 - [`packages/`](packages/README.md) — shared workspace packages: design tokens,
-  the Vite setup, the TypeScript config and the canonical links.
+  the board catalogue, the Vite setup, the TypeScript config and the canonical
+  links.
 - [`CHANGELOG.md`](CHANGELOG.md) — changes to the KiCad library and the PCM
   package. The docs site and Studio have independent versions; see
   `ARCHITECTURE.md`.

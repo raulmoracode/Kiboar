@@ -26,7 +26,7 @@ The module also exports the typed entries and the filters the consumers use:
 | Consumer | Reads | Change visible after |
 | --- | --- | --- |
 | `web` | `publishedKeyboards` | the next web deploy |
-| `shop/seed.ts` | `soldKeyboards` (through the JSON) | the next `seed` run |
+| `shop/src/scripts/seed.ts` | `packages/catalog/boards.json` through `shop/src/lib/catalog.ts` | the next `seed` run |
 | storefront and POS | the Store API | the product exists in Medusa |
 | Studio | the generated registry and `software/boards` | the next Studio release |
 

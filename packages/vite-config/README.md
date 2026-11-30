@@ -12,13 +12,20 @@ import { kiboarViteConfig } from "@kiboar/vite-config";
 export default kiboarViteConfig({ port: 3000 });
 ```
 
-The storefront also sets the deployed base path:
+The storefront also sets the deployed base path. It reads `.env` values with
+Vite's `loadEnv`, because `process.env` does not include them in a config file:
 
 ```ts
-export default kiboarViteConfig({
-  port: 3001,
-  base: process.env.VITE_BASE_PATH ?? "/",
-});
+import { loadEnv } from "vite";
+
+export default ({ mode }: { mode: string }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+
+  return kiboarViteConfig({
+    port: 3001,
+    base: env.VITE_BASE_PATH ?? "/",
+  });
+};
 ```
 
 Studio adds its Tauri overrides without repeating the plugins:
