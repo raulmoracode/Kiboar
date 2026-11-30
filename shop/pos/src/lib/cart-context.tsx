@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
 
 import { type Buyer, EMPTY_BUYER } from "./buyer";
-import { addLine, type CartLine, cartCount, cartTotal, setQuantity } from "./cart";
+import { addLine, type CartLine, cartCount, cartTotal, setQuantity, stepLine } from "./cart";
 
 interface CartContextValue {
   lines: CartLine[];
@@ -14,6 +14,7 @@ interface CartContextValue {
   total: number;
   add: (line: Omit<CartLine, "quantity">) => void;
   setQuantity: (id: string, quantity: number) => void;
+  step: (id: string, delta: number) => void;
   clear: () => void;
 }
 
@@ -37,6 +38,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         total: cartTotal(lines),
         add: (line) => setLines((current) => addLine(current, line)),
         setQuantity: (id, quantity) => setLines((current) => setQuantity(current, id, quantity)),
+        step: (id, delta) => setLines((current) => stepLine(current, id, delta)),
         clear: () => {
           setLines([]);
           setBuyerState(EMPTY_BUYER);

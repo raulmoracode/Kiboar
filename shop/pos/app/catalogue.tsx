@@ -80,6 +80,7 @@ export default function Catalogue() {
                   unitAmount: item.unitAmount,
                   currency: item.currency,
                   thumbnail: imageUrl(item.thumbnail),
+                  limit: item.stock,
                 });
               }}
             />

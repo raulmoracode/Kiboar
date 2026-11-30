@@ -96,6 +96,53 @@ describe("the product page", () => {
     expect(screen.getAllByText("Soon re-stock")).toHaveLength(1);
   });
 
+  it("locks the quantity control when the board cannot be sold", async () => {
+    const soldOut = product(null);
+    const first = soldOut.variants?.[0];
+    if (!first) {
+      throw new Error("The fixture should have a variant.");
+    }
+    soldOut.variants = [{ ...first, inventory_quantity: 0 }];
+    getProduct.mockResolvedValue(soldOut);
+    renderPage();
+
+    await screen.findByRole("button", { name: "Sold out" });
+
+    for (const name of ["Decrease quantity", "Increase quantity"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button.hasAttribute("disabled")).toBe(true);
+
+      fireEvent.click(button);
+    }
+
+    const field = screen.getByRole("textbox", { name: "Quantity to add" });
+    expect(field.hasAttribute("disabled")).toBe(true);
+    expect(field).toHaveProperty("value", "1");
+  });
+
+  it("keeps the quantity control locked while the board awaits a restock", async () => {
+    const restock = product({ restock_status: "soon" });
+    const first = restock.variants?.[0];
+    if (!first) {
+      throw new Error("The fixture should have a variant.");
+    }
+    restock.variants = [{ ...first, inventory_quantity: 0 }];
+    getProduct.mockResolvedValue(restock);
+    renderPage();
+
+    await screen.findByRole("button", { name: "Soon re-stock" });
+
+    expect(screen.getByRole("button", { name: "Increase quantity" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    expect(screen.getByRole("button", { name: "Decrease quantity" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+    expect(screen.getByRole("textbox", { name: "Quantity to add" }).hasAttribute("disabled")).toBe(
+      true,
+    );
+  });
+
   it("shows the original price struck when the variant has a sale", async () => {
     const sale = product(null);
     const first = sale.variants?.[0];

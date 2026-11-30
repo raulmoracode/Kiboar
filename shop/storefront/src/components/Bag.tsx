@@ -3,6 +3,8 @@ import { useEffect, useRef } from "react";
 import { formatPrice, imageUrl, type Price as PriceValue } from "../lib/api";
 import { Price } from "./Price";
 import { productHref } from "./ProductCard";
+import { QuantityButton } from "./QuantityButton";
+import { QuantityInput } from "./QuantityInput";
 
 export interface BagItem {
   variantId: string;
@@ -12,6 +14,8 @@ export interface BagItem {
   variantTitle: string | null;
   price: PriceValue;
   quantity: number;
+  /** Units the shop can sell of this variant; `null` means no cap. */
+  limit: number | null;
 }
 
 function CloseIcon() {
@@ -47,6 +51,7 @@ export function Bag({
   onBrowse,
   onIncrease,
   onDecrease,
+  onSetQuantity,
   onRemove,
   onOpenProduct,
   onCheckout,
@@ -56,6 +61,7 @@ export function Bag({
   onBrowse: () => void;
   onIncrease: (variantId: string) => void;
   onDecrease: (variantId: string) => void;
+  onSetQuantity: (variantId: string, quantity: number) => void;
   onRemove: (variantId: string) => void;
   onOpenProduct: (handle: string) => void;
   onCheckout: () => void;
@@ -214,27 +220,35 @@ export function Bag({
                           {item.variantTitle}
                         </p>
                       ) : null}
-                      <div className="mt-2 inline-flex items-center rounded border border-white/10">
-                        <button
-                          type="button"
-                          onClick={() => onDecrease(item.variantId)}
-                          disabled={item.quantity === 1}
-                          aria-label={`Decrease the quantity of ${item.title}`}
-                          className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          −
-                        </button>
-                        <span className="w-7 text-center font-mono text-[11px] text-zinc-300">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onIncrease(item.variantId)}
-                          aria-label={`Increase the quantity of ${item.title}`}
-                          className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100"
-                        >
-                          +
-                        </button>
+                      <div className="mt-2 flex items-center gap-2">
+                        <div className="inline-flex items-center rounded border border-white/10">
+                          <QuantityButton
+                            className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                            disabled={item.quantity === 1}
+                            label={`Decrease the quantity of ${item.title}`}
+                            onStep={() => onDecrease(item.variantId)}
+                            sign="−"
+                          />
+                          <QuantityInput
+                            className="w-7 bg-transparent text-center font-mono text-[11px] text-zinc-300 outline-none"
+                            label={`Quantity of ${item.title}`}
+                            max={item.limit}
+                            onCommit={(quantity) => onSetQuantity(item.variantId, quantity)}
+                            value={item.quantity}
+                          />
+                          <QuantityButton
+                            className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                            disabled={item.limit !== null && item.quantity >= item.limit}
+                            label={`Increase the quantity of ${item.title}`}
+                            onStep={() => onIncrease(item.variantId)}
+                            sign="+"
+                          />
+                        </div>
+                        {item.limit !== null && item.quantity >= item.limit ? (
+                          <span className="font-mono text-[10px] text-zinc-600">
+                            {item.limit === 1 ? "Only 1 left" : `Only ${item.limit} left`}
+                          </span>
+                        ) : null}
                       </div>
                     </div>
 

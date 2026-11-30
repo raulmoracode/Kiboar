@@ -112,6 +112,126 @@ test("opens a product and adds it to the bag", async ({ page }) => {
   await expect(bag.getByRole("button", { name: "Increase the quantity of Board 1" })).toBeVisible();
 });
 
+test("locks the product quantity when the board is sold out", async ({ page }) => {
+  const soldOut = makeProduct(1);
+  const variant = soldOut.variants?.[0];
+  if (!variant) {
+    throw new Error("The fixture should have a variant.");
+  }
+  soldOut.variants = [{ ...variant, inventory_quantity: 0 }];
+
+  await mockShop(page, { products: [soldOut] });
+  await page.goto("/?p=board-1");
+
+  await expect(page.getByRole("button", { name: "Sold out" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Increase quantity" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Decrease quantity" })).toBeDisabled();
+  await expect(page.getByRole("textbox", { name: "Quantity to add" })).toBeDisabled();
+});
+
+test("keeps stepping the product quantity while the control is held", async ({ page }) => {
+  await mockShop(page, { products: [makeProduct(1)] });
+  await page.goto("/?p=board-1");
+
+  const field = page.getByRole("textbox", { name: "Quantity to add" });
+  const increase = page.getByRole("button", { name: "Increase quantity" });
+
+  await increase.hover();
+  await page.mouse.down();
+  await expect(field).toHaveValue("2");
+  await page.waitForTimeout(900);
+  await page.mouse.up();
+
+  await expect(field).toHaveValue("5");
+  await expect(page.getByRole("button", { name: "Add 5 to bag" })).toBeVisible();
+});
+
+test("stops the bag at the units in stock", async ({ page }) => {
+  const scarce = makeProduct(1);
+  const variant = scarce.variants?.[0];
+  if (!variant) {
+    throw new Error("The fixture should have a variant.");
+  }
+  scarce.variants = [{ ...variant, inventory_quantity: 2 }];
+
+  await mockShop(page, { products: [scarce] });
+  await page.goto("/?p=board-1");
+
+  const bag = page.getByRole("dialog", { name: "Bag" });
+  const add = page.getByRole("button", { name: "Add to bag" });
+  const close = bag.getByRole("button", { name: "Close the bag" }).last();
+
+  await add.click();
+  await close.click();
+  await add.click();
+
+  const increase = bag.getByRole("button", { name: "Increase the quantity of Board 1" });
+  await expect(increase).toBeDisabled();
+  await expect(bag.getByText("Only 2 left")).toBeVisible();
+
+  await close.click();
+  await add.click();
+  await expect(bag.getByText("Only 2 left")).toBeVisible();
+  await expect(increase).toBeDisabled();
+});
+
+test("adds the quantity typed on the product page", async ({ page }) => {
+  await mockShop(page);
+  await page.goto("/?p=board-1");
+
+  const field = page.getByLabel("Quantity to add");
+  await field.fill("3");
+  await field.press("Enter");
+  await page.getByRole("button", { name: "Add 3 to bag" }).click();
+
+  const bag = page.getByRole("dialog", { name: "Bag" });
+  await expect(bag.getByRole("textbox", { name: "Quantity of Board 1" })).toHaveValue("3");
+  await expect(bag.getByText(/^300/).first()).toBeVisible();
+});
+
+test("changes the bag quantity from its field", async ({ page }) => {
+  await mockShop(page);
+  await page.goto("/?p=board-1");
+  await page.getByRole("button", { name: "Add to bag" }).click();
+
+  const bag = page.getByRole("dialog", { name: "Bag" });
+  const quantity = bag.getByRole("textbox", { name: "Quantity of Board 1" });
+
+  await quantity.fill("4");
+  await quantity.press("Enter");
+  await expect(quantity).toHaveValue("4");
+  await expect(bag.getByText(/^400/).first()).toBeVisible();
+
+  await quantity.fill("99");
+  await quantity.press("Enter");
+  await expect(quantity).toHaveValue("5");
+});
+
+test("keeps stepping while the increase is held", async ({ page }) => {
+  const scarce = makeProduct(1);
+  const variant = scarce.variants?.[0];
+  if (!variant) {
+    throw new Error("The fixture should have a variant.");
+  }
+  scarce.variants = [{ ...variant, inventory_quantity: 5 }];
+
+  await mockShop(page, { products: [scarce] });
+  await page.goto("/?p=board-1");
+  await page.getByRole("button", { name: "Add to bag" }).click();
+
+  const bag = page.getByRole("dialog", { name: "Bag" });
+  const increase = bag.getByRole("button", { name: "Increase the quantity of Board 1" });
+  const quantity = bag.getByRole("textbox", { name: "Quantity of Board 1" });
+  await increase.hover();
+  await page.mouse.down();
+  await expect(quantity).toHaveValue("2");
+  await page.waitForTimeout(900);
+  await page.mouse.up();
+
+  await expect(quantity).toHaveValue("5");
+  await expect(bag.getByText("Only 5 left")).toBeVisible();
+});
+
 test("keeps the bag after a reload", async ({ page }) => {
   await mockShop(page);
   await page.goto("/");

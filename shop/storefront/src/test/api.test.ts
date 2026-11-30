@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  availableQuantity,
   firmwareUrl,
   formatPrice,
   isLastUnits,
@@ -7,6 +8,7 @@ import {
   isRestockSoon,
   keyboardFilesUrl,
   type Product,
+  type Variant,
   variantPrice,
 } from "../lib/api";
 
@@ -152,6 +154,34 @@ describe("the last units state", () => {
     expect(isLastUnits(productWithLastUnits(false))).toBe(false);
     expect(isLastUnits(productWithLastUnits("true"))).toBe(false);
     expect(isLastUnits(productWithLastUnits(undefined))).toBe(false);
+  });
+});
+
+describe("the sellable units", () => {
+  const variant = (patch: Partial<Variant>): Variant => ({
+    id: "var_1",
+    title: "Default",
+    ...patch,
+  });
+
+  it("caps at the units on hand", () => {
+    expect(availableQuantity(variant({ inventory_quantity: 4, manage_inventory: true }))).toBe(4);
+    expect(availableQuantity(variant({ inventory_quantity: 0, manage_inventory: true }))).toBe(0);
+  });
+
+  it("has no cap without stock management or with backorder", () => {
+    expect(
+      availableQuantity(
+        variant({ inventory_quantity: 0, manage_inventory: false, allow_backorder: false }),
+      ),
+    ).toBeNull();
+    expect(
+      availableQuantity(
+        variant({ inventory_quantity: 0, manage_inventory: true, allow_backorder: true }),
+      ),
+    ).toBeNull();
+    expect(availableQuantity(variant({ inventory_quantity: null }))).toBeNull();
+    expect(availableQuantity(undefined)).toBeNull();
   });
 });
 

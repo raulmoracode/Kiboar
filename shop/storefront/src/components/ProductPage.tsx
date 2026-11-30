@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  availableQuantity,
   firmwareUrl,
   getProduct,
   imageUrl,
@@ -16,6 +17,8 @@ import { DownloadFirmwareButton } from "./DownloadFirmwareButton";
 import { KeyboardFilesButton } from "./KeyboardFilesButton";
 import { Price } from "./Price";
 import { ProductCard } from "./ProductCard";
+import { QuantityButton } from "./QuantityButton";
+import { QuantityInput } from "./QuantityInput";
 import { SpecsDialog } from "./SpecsDialog";
 
 const RELATED_COUNT = 3;
@@ -85,10 +88,11 @@ export function ProductPage({
   currency?: string | undefined;
   onOpen: (handle: string) => void;
   onBack: () => void;
-  onAdd: (product: Product, variant: Variant) => void;
+  onAdd: (product: Product, variant: Variant, quantity?: number) => void;
 }) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [variantId, setVariantId] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
   const [related, setRelated] = useState<Product[]>([]);
   const [attempt, setAttempt] = useState(0);
@@ -111,6 +115,7 @@ export function ProductPage({
         }
 
         setVariantId(product.variants?.[0]?.id ?? null);
+        setQuantity(1);
         setImageIndex(0);
         setState({ status: "ready", product });
       } catch (error) {
@@ -218,6 +223,8 @@ export function ProductPage({
   const variant = variants.find((entry) => entry.id === variantId) ?? variants[0];
   const price = variantPrice(variant, currency);
   const soldOut = isVariantSoldOut(variant);
+  const limit = availableQuantity(variant);
+  const atLimit = limit !== null && quantity >= limit;
   const restockSoon = soldOut && isRestockSoon(product);
   const images = (product.images ?? [])
     .map((entry) => imageUrl(entry.url))
@@ -305,7 +312,10 @@ export function ProductPage({
                     key={entry.id}
                     type="button"
                     aria-pressed={entry.id === variant?.id}
-                    onClick={() => setVariantId(entry.id)}
+                    onClick={() => {
+                      setVariantId(entry.id);
+                      setQuantity(1);
+                    }}
                     className={`rounded border px-3 py-1.5 text-[12px] transition-colors ${
                       entry.id === variant?.id
                         ? "border-lime-300/60 text-lime-200"
@@ -319,11 +329,47 @@ export function ProductPage({
             </div>
           ) : null}
 
+          <div
+            className={`mt-6 flex items-center justify-between gap-3 sm:mt-8 ${
+              soldOut ? "opacity-60" : ""
+            }`}
+          >
+            <p className="text-[10px] tracking-[0.16em] text-zinc-500 uppercase">Quantity</p>
+            <div className="inline-flex items-center rounded border border-white/10">
+              <QuantityButton
+                className="grid size-8 place-items-center text-[13px] leading-none text-zinc-400 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                disabled={!variant || soldOut || quantity <= 1}
+                label="Decrease quantity"
+                onStep={() => setQuantity((current) => Math.max(1, current - 1))}
+                sign="−"
+              />
+              <QuantityInput
+                className="w-10 bg-transparent text-center font-mono text-[12px] text-zinc-100 outline-none disabled:cursor-not-allowed"
+                disabled={!variant || soldOut}
+                label="Quantity to add"
+                max={limit}
+                onCommit={setQuantity}
+                value={quantity}
+              />
+              <QuantityButton
+                className="grid size-8 place-items-center text-[13px] leading-none text-zinc-400 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                disabled={!variant || soldOut || atLimit}
+                label="Increase quantity"
+                onStep={() =>
+                  setQuantity((current) =>
+                    limit === null ? current + 1 : Math.min(current + 1, limit),
+                  )
+                }
+                sign="+"
+              />
+            </div>
+          </div>
+
           <button
             type="button"
             disabled={!variant || !price || soldOut}
-            onClick={() => variant && onAdd(product, variant)}
-            className={`mt-6 h-10 w-full rounded text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300/70 sm:mt-8 ${
+            onClick={() => variant && onAdd(product, variant, quantity)}
+            className={`mt-3 h-10 w-full rounded text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300/70 ${
               soldOut
                 ? restockSoon
                   ? "cursor-not-allowed border border-orange-400/30 bg-orange-500/10 text-orange-300"
@@ -331,7 +377,13 @@ export function ProductPage({
                 : "bg-zinc-100 text-[var(--kiboar-bg)] hover:bg-lime-200 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-500"
             }`}
           >
-            {restockSoon ? "Soon re-stock" : soldOut ? "Sold out" : "Add to bag"}
+            {restockSoon
+              ? "Soon re-stock"
+              : soldOut
+                ? "Sold out"
+                : quantity === 1
+                  ? "Add to bag"
+                  : `Add ${quantity} to bag`}
           </button>
 
           <KeyboardFilesButton url={filesUrl} prominent={soldOut} />

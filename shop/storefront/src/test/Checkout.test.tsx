@@ -14,6 +14,7 @@ const item: BagItem = {
   variantTitle: null,
   price: { amount: 149, original_amount: 189, currency_code: "eur" },
   quantity: 2,
+  limit: null,
 };
 
 afterEach(cleanup);

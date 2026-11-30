@@ -6,6 +6,7 @@ import { Footer } from "./components/Footer";
 import { ProductPage } from "./components/ProductPage";
 import { StudioBanner } from "./components/StudioBanner";
 import {
+  availableQuantity,
   listProducts,
   listRegions,
   NotConfiguredError,
@@ -237,17 +238,30 @@ export default function App() {
   }, [state, region?.id, loadingMore]);
 
   const add = useCallback(
-    (product: Product, variant: Variant) => {
+    (product: Product, variant: Variant, quantity = 1) => {
       const price = variantPrice(variant, region?.currency_code);
       if (!price) {
         return;
       }
 
+      const limit = availableQuantity(variant);
+      if (limit !== null && limit <= 0) {
+        return;
+      }
+
       setItems((current) => {
+        const units = Math.max(1, quantity);
         const existing = current.find((item) => item.variantId === variant.id);
         if (existing) {
           return current.map((item) =>
-            item.variantId === variant.id ? { ...item, quantity: item.quantity + 1 } : item,
+            item.variantId === variant.id
+              ? {
+                  ...item,
+                  quantity:
+                    limit === null ? item.quantity + units : Math.min(item.quantity + units, limit),
+                  limit,
+                }
+              : item,
           );
         }
 
@@ -260,7 +274,8 @@ export default function App() {
             thumbnail: product.thumbnail,
             variantTitle: (product.variants?.length ?? 0) > 1 ? variant.title : null,
             price,
-            quantity: 1,
+            quantity: limit === null ? units : Math.min(units, limit),
+            limit,
           },
         ];
       });
@@ -272,8 +287,20 @@ export default function App() {
   const increase = useCallback((variantId: string) => {
     setItems((current) =>
       current.map((item) =>
-        item.variantId === variantId ? { ...item, quantity: item.quantity + 1 } : item,
+        item.variantId === variantId
+          ? {
+              ...item,
+              quantity:
+                item.limit === null ? item.quantity + 1 : Math.min(item.quantity + 1, item.limit),
+            }
+          : item,
       ),
+    );
+  }, []);
+
+  const setQuantity = useCallback((variantId: string, quantity: number) => {
+    setItems((current) =>
+      current.map((item) => (item.variantId === variantId ? { ...item, quantity } : item)),
     );
   }, []);
 
@@ -358,6 +385,7 @@ export default function App() {
             onBrowse={browse}
             onIncrease={increase}
             onDecrease={decrease}
+            onSetQuantity={setQuantity}
             onRemove={remove}
             onOpenProduct={openFromBag}
             onCheckout={openCheckout}

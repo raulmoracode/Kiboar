@@ -160,6 +160,22 @@ export function isVariantSoldOut(variant: Variant | undefined): boolean {
   );
 }
 
+/**
+ * The units a variant can sell right now. `null` means there is no cap: the
+ * variant does not manage stock or it allows backorder.
+ */
+export function availableQuantity(variant: Variant | undefined): number | null {
+  if (!variant || variant.inventory_quantity == null) {
+    return null;
+  }
+
+  if (variant.manage_inventory !== true || variant.allow_backorder === true) {
+    return null;
+  }
+
+  return Math.max(0, variant.inventory_quantity);
+}
+
 /** A sold-out product can say it is coming back instead of reading as gone. */
 export function isRestockSoon(product: Product): boolean {
   const value = product.metadata?.restock_status;

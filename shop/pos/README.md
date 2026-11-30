@@ -79,6 +79,14 @@ allow backorder and has no quantity left; a `null` quantity (stock not managed)
 stays available. A sold-out tile is disabled and does not add to the cart; the
 catalogue handler also guards the add path.
 
+The same number caps the cart: a line never holds more units than the shop has,
+the stepper's `+` is disabled at the limit, and adding a product that is already
+at its maximum leaves the line untouched. A variant that allows backorder has no
+cap. The number between the buttons is an input, so a cashier can type the
+quantity; Enter or leaving the field commits it, clamped to `1` and the units on
+hand. Holding `−` or `+` keeps stepping until the control is released; a tap
+still moves one unit.
+
 Each tile shows at most one badge above the title, the same states the
 storefront uses and from the same product metadata:
 
