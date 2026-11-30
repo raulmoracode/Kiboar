@@ -12,6 +12,7 @@ export function QuantityInput({
   label,
   onCommit,
   className = "",
+  disabled = false,
 }: {
   value: number;
   /** Units on hand; `null` means no cap. */
@@ -19,6 +20,7 @@ export function QuantityInput({
   label: string;
   onCommit: (quantity: number) => void;
   className?: string;
+  disabled?: boolean;
 }) {
   const [draft, setDraft] = useState(String(value));
 
@@ -27,6 +29,11 @@ export function QuantityInput({
   }, [value]);
 
   function commit() {
+    if (disabled) {
+      setDraft(String(value));
+      return;
+    }
+
     const capped = clampQuantity(draft, value, max);
 
     setDraft(String(capped));
@@ -39,6 +46,7 @@ export function QuantityInput({
       inputMode="numeric"
       aria-label={label}
       value={draft}
+      disabled={disabled}
       onChange={(event) => setDraft(event.target.value.replace(/\D/g, ""))}
       onBlur={commit}
       onKeyDown={(event) => {

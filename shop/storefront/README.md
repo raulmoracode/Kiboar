@@ -19,9 +19,10 @@ There is no account or search.
 A card links to `?p=<handle>`, for example `/shop/?p=kb60-hhkb`. The page
 reads the `handle` from the URL, loads that product from the Store API and shows
 the photo, the name, the price, the description and the variants, with a
-quantity control (type a number or step it) and an `Add to bag` button. The
-button reads `Add N to bag` when the quantity is above one, and the number is
-capped at the units in stock. When the product metadata has `keyboard_files_url`, a
+quantity control (type a number, or hold `−`/`+` to keep stepping) and an
+`Add to bag` button. The button reads `Add N to bag` when the quantity is above
+one, and the number is capped at the units in stock. When the board is sold out
+or awaiting a restock, the whole control is disabled. When the product metadata has `keyboard_files_url`, a
 `Keyboard files on GitHub` button appears below `Add to bag`; a missing or
 non-GitHub URL hides it. When `firmware_url` is set, a **Download official
 firmware** button appears below the GitHub button. When the product metadata has

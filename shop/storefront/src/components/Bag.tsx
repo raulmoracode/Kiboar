@@ -1,9 +1,9 @@
 import { site } from "@kiboar/links";
 import { useEffect, useRef } from "react";
 import { formatPrice, imageUrl, type Price as PriceValue } from "../lib/api";
-import { useHoldRepeat } from "../lib/use-hold-repeat";
 import { Price } from "./Price";
 import { productHref } from "./ProductCard";
+import { QuantityButton } from "./QuantityButton";
 import { QuantityInput } from "./QuantityInput";
 
 export interface BagItem {
@@ -42,33 +42,6 @@ function TrashIcon() {
         strokeLinejoin="round"
       />
     </svg>
-  );
-}
-
-/** A stepper button that keeps stepping while it is held. */
-function QuantityButton({
-  label,
-  sign,
-  disabled,
-  onStep,
-}: {
-  label: string;
-  sign: string;
-  disabled: boolean;
-  onStep: () => void;
-}) {
-  const hold = useHoldRepeat(onStep, disabled);
-
-  return (
-    <button
-      type="button"
-      {...hold}
-      disabled={disabled}
-      aria-label={label}
-      className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
-    >
-      {sign}
-    </button>
   );
 }
 
@@ -250,6 +223,7 @@ export function Bag({
                       <div className="mt-2 flex items-center gap-2">
                         <div className="inline-flex items-center rounded border border-white/10">
                           <QuantityButton
+                            className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
                             disabled={item.quantity === 1}
                             label={`Decrease the quantity of ${item.title}`}
                             onStep={() => onDecrease(item.variantId)}
@@ -263,6 +237,7 @@ export function Bag({
                             value={item.quantity}
                           />
                           <QuantityButton
+                            className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
                             disabled={item.limit !== null && item.quantity >= item.limit}
                             label={`Increase the quantity of ${item.title}`}
                             onStep={() => onIncrease(item.variantId)}

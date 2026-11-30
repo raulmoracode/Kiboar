@@ -17,6 +17,7 @@ import { DownloadFirmwareButton } from "./DownloadFirmwareButton";
 import { KeyboardFilesButton } from "./KeyboardFilesButton";
 import { Price } from "./Price";
 import { ProductCard } from "./ProductCard";
+import { QuantityButton } from "./QuantityButton";
 import { QuantityInput } from "./QuantityInput";
 import { SpecsDialog } from "./SpecsDialog";
 
@@ -328,38 +329,39 @@ export function ProductPage({
             </div>
           ) : null}
 
-          <div className="mt-6 flex items-center justify-between gap-3 sm:mt-8">
+          <div
+            className={`mt-6 flex items-center justify-between gap-3 sm:mt-8 ${
+              soldOut ? "opacity-60" : ""
+            }`}
+          >
             <p className="text-[10px] tracking-[0.16em] text-zinc-500 uppercase">Quantity</p>
             <div className="inline-flex items-center rounded border border-white/10">
-              <button
-                type="button"
-                aria-label="Decrease quantity"
-                disabled={!variant || quantity <= 1}
-                onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+              <QuantityButton
                 className="grid size-8 place-items-center text-[13px] leading-none text-zinc-400 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                −
-              </button>
+                disabled={!variant || soldOut || quantity <= 1}
+                label="Decrease quantity"
+                onStep={() => setQuantity((current) => Math.max(1, current - 1))}
+                sign="−"
+              />
               <QuantityInput
-                className="w-10 bg-transparent text-center font-mono text-[12px] text-zinc-100 outline-none"
+                className="w-10 bg-transparent text-center font-mono text-[12px] text-zinc-100 outline-none disabled:cursor-not-allowed"
+                disabled={!variant || soldOut}
                 label="Quantity to add"
                 max={limit}
                 onCommit={setQuantity}
                 value={quantity}
               />
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                disabled={!variant || atLimit}
-                onClick={() =>
+              <QuantityButton
+                className="grid size-8 place-items-center text-[13px] leading-none text-zinc-400 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                disabled={!variant || soldOut || atLimit}
+                label="Increase quantity"
+                onStep={() =>
                   setQuantity((current) =>
                     limit === null ? current + 1 : Math.min(current + 1, limit),
                   )
                 }
-                className="grid size-8 place-items-center text-[13px] leading-none text-zinc-400 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                +
-              </button>
+                sign="+"
+              />
             </div>
           </div>
 
