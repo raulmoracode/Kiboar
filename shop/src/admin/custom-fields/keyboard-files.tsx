@@ -1,4 +1,4 @@
-import { Button, Text } from "@medusajs/ui";
+import { Button, Input, Text } from "@medusajs/ui";
 import { type ChangeEvent, useRef, useState } from "react";
 import { z } from "zod";
 
@@ -8,7 +8,7 @@ type ProductWithMetadata = {
   metadata?: Record<string, unknown> | null;
 };
 
-type FirmwareUploadProps = {
+type TextFieldProps = {
   value?: string;
   onChange: (value: string) => void;
 };
@@ -22,7 +22,24 @@ function unstable_defineCustomFieldsConfig<T>(config: T): T {
   return config;
 }
 
-function FirmwareUpload({ value, onChange }: FirmwareUploadProps) {
+/**
+ * The custom-fields zone stacks the fields with `gap-y-2` (8 px), so the
+ * firmware block reads as part of this one. The margin below the input belongs
+ * to the field, which is the only way to open that gap from the extension.
+ */
+function KeyboardFilesUrl({ value, onChange }: TextFieldProps) {
+  return (
+    <Input
+      className="mb-6"
+      onChange={(event) => onChange(event.target.value)}
+      placeholder="https://github.com/raulmoracode/Kiboar/tree/main/software/boards/kb60-hhkb"
+      type="url"
+      value={value ?? ""}
+    />
+  );
+}
+
+function FirmwareUpload({ value, onChange }: TextFieldProps) {
   const filePicker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,9 +82,7 @@ function FirmwareUpload({ value, onChange }: FirmwareUploadProps) {
   const fileName = value?.split("/").pop()?.replace(/^\d+-/, "");
 
   return (
-    // The custom-fields zone stacks fields with `gap-y-2`; give this block the
-    // same breathing room the rest of the edit drawer uses between groups.
-    <div className="mt-6 flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
       <input
         ref={filePicker}
         type="file"
@@ -139,12 +154,12 @@ export default unstable_defineCustomFieldsConfig({
         keyboard_files_url: {
           label: "Keyboard files URL",
           description: "GitHub link shown below Add to bag on the storefront.",
-          placeholder: "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/kb60-hhkb",
           validation: z.string().optional(),
           defaultValue: (product: ProductWithMetadata) => {
             const value = product.metadata?.keyboard_files_url;
             return typeof value === "string" ? value : "";
           },
+          component: KeyboardFilesUrl,
         },
         firmware_url: {
           label: "Official firmware",
