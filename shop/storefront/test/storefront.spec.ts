@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import type { Product } from "../src/lib/api";
+import type { Product } from "../src/types/store";
 
 const pageSize = 12;
 

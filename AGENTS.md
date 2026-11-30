@@ -115,6 +115,9 @@ is it.
   `src/types/` inside their package. React props used by a single component stay
   beside that component, and generated or schema-owned types stay with their
   schema.
+- Unit and end-to-end tests live in `test/` at the package root; `src/` carries
+  application source only, except framework-owned routes. Application stores
+  live in `src/lib/` unless the framework fixes the path.
 - Shared versions live in the `catalog` block of `pnpm-workspace.yaml`. Use
   `"catalog:"` for React, TypeScript, Tailwind, Vite, Zod and their types instead of
   writing a new range. Medusa's own packages keep the version its template
