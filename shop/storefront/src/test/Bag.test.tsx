@@ -14,6 +14,7 @@ function renderEmptyBag(onBrowse = vi.fn()) {
       onBrowse={onBrowse}
       onIncrease={() => {}}
       onDecrease={() => {}}
+      onSetQuantity={() => {}}
       onRemove={() => {}}
       onOpenProduct={() => {}}
       onCheckout={() => {}}
@@ -43,6 +44,7 @@ function renderFilledBag() {
       onBrowse={() => {}}
       onIncrease={() => {}}
       onDecrease={() => {}}
+      onSetQuantity={() => {}}
       onRemove={() => {}}
       onOpenProduct={() => {}}
       onCheckout={onCheckout}
@@ -113,6 +115,7 @@ describe("the filled bag", () => {
         onBrowse={() => {}}
         onIncrease={onIncrease}
         onDecrease={() => {}}
+        onSetQuantity={() => {}}
         onRemove={() => {}}
         onOpenProduct={() => {}}
         onCheckout={() => {}}
@@ -127,6 +130,29 @@ describe("the filled bag", () => {
     expect(onIncrease).not.toHaveBeenCalled();
   });
 
+  it("commits a typed quantity, clamped to the stock", () => {
+    const onSetQuantity = vi.fn();
+    render(
+      <Bag
+        items={[{ ...item, quantity: 1, limit: 5 }]}
+        onClose={() => {}}
+        onBrowse={() => {}}
+        onIncrease={() => {}}
+        onDecrease={() => {}}
+        onSetQuantity={onSetQuantity}
+        onRemove={() => {}}
+        onOpenProduct={() => {}}
+        onCheckout={() => {}}
+      />,
+    );
+
+    const field = screen.getByRole("textbox", { name: "Quantity of Kiboar 60" });
+    fireEvent.change(field, { target: { value: "9" } });
+    fireEvent.blur(field);
+
+    expect(onSetQuantity).toHaveBeenCalledWith("var_1", 5);
+  });
+
   it("keeps increasing while stock is left", () => {
     const onIncrease = vi.fn();
     render(
@@ -136,6 +162,7 @@ describe("the filled bag", () => {
         onBrowse={() => {}}
         onIncrease={onIncrease}
         onDecrease={() => {}}
+        onSetQuantity={() => {}}
         onRemove={() => {}}
         onOpenProduct={() => {}}
         onCheckout={() => {}}

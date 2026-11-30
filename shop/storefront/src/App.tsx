@@ -238,7 +238,7 @@ export default function App() {
   }, [state, region?.id, loadingMore]);
 
   const add = useCallback(
-    (product: Product, variant: Variant) => {
+    (product: Product, variant: Variant, quantity = 1) => {
       const price = variantPrice(variant, region?.currency_code);
       if (!price) {
         return;
@@ -250,13 +250,15 @@ export default function App() {
       }
 
       setItems((current) => {
+        const units = Math.max(1, quantity);
         const existing = current.find((item) => item.variantId === variant.id);
         if (existing) {
           return current.map((item) =>
             item.variantId === variant.id
               ? {
                   ...item,
-                  quantity: limit === null ? item.quantity + 1 : Math.min(item.quantity + 1, limit),
+                  quantity:
+                    limit === null ? item.quantity + units : Math.min(item.quantity + units, limit),
                   limit,
                 }
               : item,
@@ -272,7 +274,7 @@ export default function App() {
             thumbnail: product.thumbnail,
             variantTitle: (product.variants?.length ?? 0) > 1 ? variant.title : null,
             price,
-            quantity: 1,
+            quantity: limit === null ? units : Math.min(units, limit),
             limit,
           },
         ];
@@ -293,6 +295,12 @@ export default function App() {
             }
           : item,
       ),
+    );
+  }, []);
+
+  const setQuantity = useCallback((variantId: string, quantity: number) => {
+    setItems((current) =>
+      current.map((item) => (item.variantId === variantId ? { ...item, quantity } : item)),
     );
   }, []);
 
@@ -377,6 +385,7 @@ export default function App() {
             onBrowse={browse}
             onIncrease={increase}
             onDecrease={decrease}
+            onSetQuantity={setQuantity}
             onRemove={remove}
             onOpenProduct={openFromBag}
             onCheckout={openCheckout}

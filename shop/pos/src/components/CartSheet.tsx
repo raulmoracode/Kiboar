@@ -212,6 +212,7 @@ export function CartSheet() {
                         max={line.limit}
                         onDecrease={() => cart.step(line.id, -1)}
                         onIncrease={() => cart.step(line.id, 1)}
+                        onSet={(quantity) => cart.setQuantity(line.id, quantity)}
                         quantity={line.quantity}
                       />
                     </View>

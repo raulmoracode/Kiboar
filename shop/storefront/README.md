@@ -18,8 +18,10 @@ There is no account or search.
 
 A card links to `?p=<handle>`, for example `/shop/?p=kb60-hhkb`. The page
 reads the `handle` from the URL, loads that product from the Store API and shows
-the photo, the name, the price, the description and the variants, with an
-`Add to bag` button. When the product metadata has `keyboard_files_url`, a
+the photo, the name, the price, the description and the variants, with a
+quantity control (type a number or step it) and an `Add to bag` button. The
+button reads `Add N to bag` when the quantity is above one, and the number is
+capped at the units in stock. When the product metadata has `keyboard_files_url`, a
 `Keyboard files on GitHub` button appears below `Add to bag`; a missing or
 non-GitHub URL hides it. When `firmware_url` is set, a **Download official
 firmware** button appears below the GitHub button. When the product metadata has
@@ -69,10 +71,12 @@ through in lime and the sale price beside it.
 The `Bag` control in the top bar opens a drawer on the right; on phones it is a
 bottom sheet. Each line has the product photo and name (both link back to the
 product), a quantity stepper and the line total. The `−` stops at 1; the red
-trash button removes the whole line, whatever the quantity. The `+` stops at the
-units in stock and the line then reads `Only N left`; adding the same product
-again never goes past that cap either. Holding `−` or `+` keeps stepping, and
-keyboard activation still moves one step per press.
+trash button removes the whole line, whatever the quantity. The number between
+the buttons is an input: type a quantity and press Enter or leave the field to
+set it. The `+` stops at the units in stock and the line then reads `Only N
+left`; adding the same product again never goes past that cap either. Holding
+`−` or `+` keeps stepping, and keyboard activation still moves one step per
+press.
 The footer shows the subtotal and a `Checkout` button that opens `?checkout=1`.
 The checkout screen repeats the summary and shows the contact, delivery and
 payment sections; payment is not connected and the order action stays disabled.

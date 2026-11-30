@@ -5,7 +5,13 @@ import { QuantityStepper } from "./QuantityStepper";
 describe("QuantityStepper", () => {
   it("disables increase at the units on hand", async () => {
     await render(
-      <QuantityStepper max={2} onDecrease={jest.fn()} onIncrease={jest.fn()} quantity={2} />,
+      <QuantityStepper
+        max={2}
+        onDecrease={jest.fn()}
+        onIncrease={jest.fn()}
+        onSet={jest.fn()}
+        quantity={2}
+      />,
     );
 
     expect(screen.getByRole("button", { name: "Increase quantity" })).toBeDisabled();
@@ -13,7 +19,13 @@ describe("QuantityStepper", () => {
 
   it("disables decrease at one", async () => {
     await render(
-      <QuantityStepper max={null} onDecrease={jest.fn()} onIncrease={jest.fn()} quantity={1} />,
+      <QuantityStepper
+        max={null}
+        onDecrease={jest.fn()}
+        onIncrease={jest.fn()}
+        onSet={jest.fn()}
+        quantity={1}
+      />,
     );
 
     expect(screen.getByRole("button", { name: "Decrease quantity" })).toBeDisabled();
@@ -23,7 +35,13 @@ describe("QuantityStepper", () => {
     const onIncrease = jest.fn();
     const onDecrease = jest.fn();
     await render(
-      <QuantityStepper max={3} onDecrease={onDecrease} onIncrease={onIncrease} quantity={2} />,
+      <QuantityStepper
+        max={3}
+        onDecrease={onDecrease}
+        onIncrease={onIncrease}
+        onSet={jest.fn()}
+        quantity={2}
+      />,
     );
 
     fireEvent.press(screen.getByRole("button", { name: "Increase quantity" }));

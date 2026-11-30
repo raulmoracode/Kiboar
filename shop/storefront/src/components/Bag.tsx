@@ -4,6 +4,7 @@ import { formatPrice, imageUrl, type Price as PriceValue } from "../lib/api";
 import { useHoldRepeat } from "../lib/use-hold-repeat";
 import { Price } from "./Price";
 import { productHref } from "./ProductCard";
+import { QuantityInput } from "./QuantityInput";
 
 export interface BagItem {
   variantId: string;
@@ -77,6 +78,7 @@ export function Bag({
   onBrowse,
   onIncrease,
   onDecrease,
+  onSetQuantity,
   onRemove,
   onOpenProduct,
   onCheckout,
@@ -86,6 +88,7 @@ export function Bag({
   onBrowse: () => void;
   onIncrease: (variantId: string) => void;
   onDecrease: (variantId: string) => void;
+  onSetQuantity: (variantId: string, quantity: number) => void;
   onRemove: (variantId: string) => void;
   onOpenProduct: (handle: string) => void;
   onCheckout: () => void;
@@ -252,9 +255,13 @@ export function Bag({
                             onStep={() => onDecrease(item.variantId)}
                             sign="−"
                           />
-                          <span className="w-7 text-center font-mono text-[11px] text-zinc-300">
-                            {item.quantity}
-                          </span>
+                          <QuantityInput
+                            className="w-7 bg-transparent text-center font-mono text-[11px] text-zinc-300 outline-none"
+                            label={`Quantity of ${item.title}`}
+                            max={item.limit}
+                            onCommit={(quantity) => onSetQuantity(item.variantId, quantity)}
+                            value={item.quantity}
+                          />
                           <QuantityButton
                             disabled={item.limit !== null && item.quantity >= item.limit}
                             label={`Increase the quantity of ${item.title}`}
