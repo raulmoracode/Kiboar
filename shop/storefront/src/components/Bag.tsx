@@ -1,16 +1,11 @@
+import { site } from "@kiboar/links";
 import { useEffect, useRef } from "react";
-import { formatPrice, imageUrl, type Price } from "../lib/api";
+import { formatPrice, imageUrl } from "../lib/api";
+import type { BagItem } from "../types/bag";
+import { Price } from "./Price";
 import { productHref } from "./ProductCard";
-
-export interface BagItem {
-  variantId: string;
-  title: string;
-  handle: string;
-  thumbnail: string | null;
-  variantTitle: string | null;
-  price: Price;
-  quantity: number;
-}
+import { QuantityButton } from "./QuantityButton";
+import { QuantityInput } from "./QuantityInput";
 
 function CloseIcon() {
   return (
@@ -45,16 +40,20 @@ export function Bag({
   onBrowse,
   onIncrease,
   onDecrease,
+  onSetQuantity,
   onRemove,
   onOpenProduct,
+  onCheckout,
 }: {
   items: BagItem[];
   onClose: () => void;
   onBrowse: () => void;
   onIncrease: (variantId: string) => void;
   onDecrease: (variantId: string) => void;
+  onSetQuantity: (variantId: string, quantity: number) => void;
   onRemove: (variantId: string) => void;
   onOpenProduct: (handle: string) => void;
+  onCheckout: () => void;
 }) {
   const panel = useRef<HTMLElement>(null);
   const close = useRef(onClose);
@@ -148,6 +147,15 @@ export function Bag({
             >
               Browse boards
             </button>
+            <a
+              href={`${site}/studio`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="kiboar-link text-[11px] text-zinc-400 hover:text-zinc-200"
+            >
+              Control your keyboard with Kiboar Studio
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </div>
         ) : (
           <>
@@ -201,37 +209,51 @@ export function Bag({
                           {item.variantTitle}
                         </p>
                       ) : null}
-                      <div className="mt-2 inline-flex items-center rounded border border-white/10">
-                        <button
-                          type="button"
-                          onClick={() => onDecrease(item.variantId)}
-                          disabled={item.quantity === 1}
-                          aria-label={`Decrease the quantity of ${item.title}`}
-                          className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          −
-                        </button>
-                        <span className="w-7 text-center font-mono text-[11px] text-zinc-300">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onIncrease(item.variantId)}
-                          aria-label={`Increase the quantity of ${item.title}`}
-                          className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100"
-                        >
-                          +
-                        </button>
+                      <div className="mt-2 flex items-center gap-2">
+                        <div className="inline-flex items-center rounded border border-white/10">
+                          <QuantityButton
+                            className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                            disabled={item.quantity === 1}
+                            label={`Decrease the quantity of ${item.title}`}
+                            onStep={() => onDecrease(item.variantId)}
+                            sign="−"
+                          />
+                          <QuantityInput
+                            className="w-7 bg-transparent text-center font-mono text-[11px] text-zinc-300 outline-none"
+                            label={`Quantity of ${item.title}`}
+                            max={item.limit}
+                            onCommit={(quantity) => onSetQuantity(item.variantId, quantity)}
+                            value={item.quantity}
+                          />
+                          <QuantityButton
+                            className="grid size-6 place-items-center text-[13px] leading-none text-zinc-500 transition-colors hover:text-zinc-100 disabled:cursor-not-allowed disabled:opacity-30"
+                            disabled={item.limit !== null && item.quantity >= item.limit}
+                            label={`Increase the quantity of ${item.title}`}
+                            onStep={() => onIncrease(item.variantId)}
+                            sign="+"
+                          />
+                        </div>
+                        {item.limit !== null && item.quantity >= item.limit ? (
+                          <span className="font-mono text-[10px] text-zinc-600">
+                            {item.limit === 1 ? "Only 1 left" : `Only ${item.limit} left`}
+                          </span>
+                        ) : null}
                       </div>
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
-                      <p className="font-mono text-[12px] text-zinc-300">
-                        {formatPrice({
+                      <Price
+                        price={{
                           amount: item.price.amount * item.quantity,
                           currency_code: item.price.currency_code,
-                        })}
-                      </p>
+                          ...(typeof item.price.original_amount === "number"
+                            ? {
+                                original_amount: item.price.original_amount * item.quantity,
+                              }
+                            : {}),
+                        }}
+                        className="text-[12px]"
+                      />
                       <button
                         type="button"
                         onClick={() => onRemove(item.variantId)}
@@ -255,14 +277,11 @@ export function Bag({
               </div>
               <button
                 type="button"
-                disabled
-                className="mt-4 h-10 w-full cursor-not-allowed rounded bg-zinc-700 text-[12px] font-medium text-zinc-500"
+                onClick={onCheckout}
+                className="mt-4 h-10 w-full rounded bg-zinc-100 text-[12px] font-medium text-[var(--kiboar-bg)] transition-colors hover:bg-lime-200"
               >
                 Checkout
               </button>
-              <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
-                Demo bag. Checkout is not connected to Medusa yet.
-              </p>
             </div>
           </>
         )}

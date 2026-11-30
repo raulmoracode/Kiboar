@@ -4,8 +4,7 @@ import type { BoardSummary } from "../lib/bindings/BoardSummary";
 import type { FlashOutcome } from "../lib/bindings/FlashOutcome";
 import type { FlashProgress } from "../lib/bindings/FlashProgress";
 import { fileName } from "../lib/format";
-
-type FlashStatus = "idle" | "confirming" | "flashing" | "done" | "error";
+import type { FlashStatus } from "../types/studio";
 
 interface Props {
   ready: boolean;

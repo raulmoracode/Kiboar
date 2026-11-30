@@ -1,11 +1,6 @@
 import { home } from "@kiboar/links";
-import type { Product } from "../lib/api";
+import type { CatalogueState } from "../types/catalogue";
 import { ProductCard } from "./ProductCard";
-
-export type CatalogueState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; products: Product[]; count: number };
 
 export function Catalogue({
   state,
@@ -52,7 +47,7 @@ export function Catalogue({
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
         {state.products.map((product) => (
           <ProductCard key={product.id} product={product} currency={currency} onOpen={onOpen} />
         ))}

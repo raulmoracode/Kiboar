@@ -84,6 +84,8 @@ export function AddKeyboardDialog({
       layers: 1,
       split: false,
       layout: [],
+      files_url: null,
+      shop_url: null,
     });
   }
 

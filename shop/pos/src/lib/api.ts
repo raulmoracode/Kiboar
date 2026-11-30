@@ -1,16 +1,6 @@
+import type { CheckoutInput, QrPayment } from "../types/payments";
+import type { CashSale, CashSaleInput, Sale, SalesPage } from "../types/sales";
 import { apiUrl } from "./config";
-import type { CheckoutInput, QrPayment } from "./payments";
-
-export interface MedusaProduct {
-  id: string;
-  title: string;
-  thumbnail?: string | null;
-  variants?: {
-    id: string;
-    title: string;
-    prices?: { amount: number; currency_code: string }[];
-  }[];
-}
 
 export class MedusaAdminClient {
   private readonly baseUrl: string;
@@ -50,11 +40,18 @@ export class MedusaAdminClient {
     return result.token;
   }
 
-  async listProducts(): Promise<MedusaProduct[]> {
-    const result = await this.request<{ products: MedusaProduct[] }>(
-      "/admin/products?limit=100&fields=id,title,thumbnail,*variants,*variants.prices",
-    );
-    return result.products;
+  async listSales(limit = 100, offset = 0): Promise<Sale[]> {
+    const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    const result = await this.request<SalesPage>(`/admin/reports/sales?${query.toString()}`);
+    return result.sales;
+  }
+
+  async createCashSale(input: CashSaleInput): Promise<CashSale> {
+    const result = await this.request<{ sale: CashSale }>("/admin/pos/cash", {
+      method: "POST",
+      body: input,
+    });
+    return result.sale;
   }
 
   /** Contract implemented by the shop backend in a later change. */

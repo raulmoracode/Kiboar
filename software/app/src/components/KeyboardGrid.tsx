@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import type { BoardInfo } from "../lib/bindings/BoardInfo";
 import type { BoardSummary } from "../lib/bindings/BoardSummary";
-import { boardKey } from "../store";
+import { boardKey } from "../lib/store";
 import { KeyboardCard } from "./KeyboardCard";
 
 interface Props {

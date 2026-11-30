@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "packages/**"
+      # The local dev launcher and its server are root code.
+      - "scripts/**"
+      - "dev.html"
       - ".npmrc"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -16,6 +19,9 @@ on:
   pull_request:
     paths:
       - "packages/**"
+      # The local dev launcher and its server are root code.
+      - "scripts/**"
+      - "dev.html"
       - ".npmrc"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"

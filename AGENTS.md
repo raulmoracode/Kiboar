@@ -103,13 +103,21 @@ is it.
 
 - The workspace root is the repository root. Do not add another
   `pnpm-workspace.yaml` under `docs/`, `software/`, `web/` or `shop/`.
-- `docs`, `software/app`, `software/packages/*`, `packages/*`, `web` and
-  `shop` are the workspace packages. The KiCad library is not an npm package and
-  must not be added to the workspace.
+- `docs`, `software/app`, `software/packages/*`, `packages/*`, `web`, `shop`,
+  `shop/storefront` and `shop/pos` are the workspace packages. The KiCad library
+  is not an npm package and must not be added to the workspace.
 - Shared code that two products need lives in `packages/*`
-  (`@kiboar/design`, `@kiboar/tsconfig`, `@kiboar/vite-config`). Share tokens,
-  CSS, compiler and build configuration; do not share a product's screens or
-  its data layer. A package with one consumer stays in that product.
+  (`@kiboar/design`, `@kiboar/links`, `@kiboar/catalog`, `@kiboar/tsconfig`,
+  `@kiboar/vite-config`). Share tokens, CSS, compiler and build configuration,
+  and brand reference data such as the board catalogue; do not share a product's
+  screens or its data layer. A package with one consumer stays in that product.
+- Domain types, API DTOs and view models shared by more than one module live in
+  `src/types/` inside their package. React props used by a single component stay
+  beside that component, and generated or schema-owned types stay with their
+  schema.
+- Unit and end-to-end tests live in `test/` at the package root; `src/` carries
+  application source only, except framework-owned routes. Application stores
+  live in `src/lib/` unless the framework fixes the path.
 - Shared versions live in the `catalog` block of `pnpm-workspace.yaml`. Use
   `"catalog:"` for React, TypeScript, Tailwind, Vite, Zod and their types instead of
   writing a new range. Medusa's own packages keep the version its template
@@ -121,8 +129,9 @@ is it.
   time-boxed exception for one package, never a default.
 - The root `.npmrc` hoists four package patterns because Medusa requires them
   at the top level of `node_modules`. Do not remove those entries.
-- Vercel deploys `docs` only. Studio is a desktop application. `web` is a static
-  app with no host configured yet, and `shop` is a Medusa service.
+- Vercel is configured for `docs` only, and the site is not live yet. Studio is a
+  desktop application. `web` is a static app with no host configured yet, and
+  `shop` is a Medusa service.
 
 ### Generated files
 
@@ -134,8 +143,10 @@ Generated artifacts belong to their product and are never hand-edited:
 
 ## Commands
 
-`pnpm install` installs the JavaScript workspace once. `pnpm check` runs the
-library checks, Biome, rustfmt and clippy, the JavaScript typecheck/test/build
+`pnpm install` installs the JavaScript workspace once. `pnpm dev` (or
+`pnpm dev:all`) starts every server product and the PostgreSQL container, prints
+only the URL table and writes each service log to `.dev-logs/`. `pnpm check` runs
+the library checks, Biome, rustfmt and clippy, the JavaScript typecheck/test/build
 and the Rust tests. The product files name the checks that are specific to that
 product and the cases where the full `pnpm check` is not the right entry point.
 

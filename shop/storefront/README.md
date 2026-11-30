@@ -5,20 +5,43 @@ The customer-facing shop, served under `/shop`. It is a separate app from
 `@kiboar/vite-config` and `@kiboar/tsconfig` from `packages/`, not pages or
 components.
 
-**Status: catalogue, product pages and a demo bag.** It lists the products
+**Status: catalogue, product pages, a client-side bag and a checkout shell.**
+It lists the products
 published in Medusa as vertical cards with a photo, the name and the price. The
 catalogue loads in pages, prices follow the Medusa region when one exists, a
 failed request can be retried, and each card opens a page for that board with a
-gallery of every photo. The bag survives a reload. There is no checkout, account
-or search yet.
+gallery of every photo. The bag survives a reload. The checkout screen is a UI
+shell: it does not create a Medusa cart, take payment or place an order yet.
+There is no account or search.
 
 ## Product pages
 
-A card links to `?p=<handle>`, for example `/shop/?p=kiboar-60-hhkb`. The page
+A card links to `?p=<handle>`, for example `/shop/?p=kb60-hhkb`. The page
 reads the `handle` from the URL, loads that product from the Store API and shows
-the photo, the name, the price, the description and the variants, with an
-`Add to bag` button. Below the details, three random other boards link to their
-pages. Unknown handles render a "not published" state.
+the photo, the name, the price, the description and the variants, with a
+quantity control (type a number, or hold `−`/`+` to keep stepping) and an
+`Add to bag` button. The button reads `Add N to bag` when the quantity is above
+one, and the number is capped at the units in stock. When the board is sold out
+or awaiting a restock, the whole control is disabled. When the product metadata has `keyboard_files_url`, a
+`Keyboard files on GitHub` button appears below `Add to bag`; a missing or
+non-GitHub URL hides it. When `firmware_url` is set, a **Download official
+firmware** button appears below the GitHub button. When the product metadata has
+`mcu`, `case`, `keys` or `layout`, a circled lime **i** next to the title opens a
+**Specifications** dialog with those values. Every page shows a banner under the
+header, **Every Kiboar board can be flashed and remapped with Kiboar Studio**,
+which links to the public `/studio` page. Below the details, a **More boards**
+heading and three other boards link to their pages; the pick is seeded by the
+current handle, so the same board always shows the same three. The document title
+and description follow the opened product. Unknown handles render a "not
+published" state.
+
+Below the `sm` breakpoint (phones), the product image uses a 16:10 frame, the
+buttons take the full content width, and **More boards** stays a single vertical
+list. The buttons keep the full details-column width on desktop. The catalogue
+shows one full-width card per row on phones, then two columns from `sm` and three
+from `md`. The card header keeps the title, its status badge and the price on one
+row at every width; a long title truncates so the badge and the price never drop
+to a second line.
 
 The handle lives in a query string on purpose: the build is static and no host
 rewrite is configured yet, so a real `/products/<handle>` path would break on a
@@ -28,22 +51,37 @@ reload or a shared link. Moving to a path is a routing decision for the host.
 
 The catalogue reads the Store API `count` and loads twelve products at a time;
 `Load more` appends the next page. A failed catalogue or product request offers
-`Try again` without reloading the page.
+`Try again` without reloading the page. A board whose variants are all sold out
+carries a **Sold out** badge next to its name, or **Soon re-stock** in orange
+when the product metadata says `restock_status: "soon"`.
+
+The footer links to the shop, the public documentation, the library, the licence,
+GitHub, the Studio source and the keyboard-files readme. Shipping, returns,
+warranty and legal pages are not published yet; they need the owner's copy.
 
 At boot the storefront reads `/store/regions`. If `VITE_REGION_ID` is set, it
 uses that region; otherwise it uses the first published one. The region
 `currency_code` selects the price and formats it with the browser locale. With
-no regions, it falls back to the currency of the product prices.
+no regions, it falls back to the currency of the product prices. When Medusa
+returns `calculated_price.original_amount` above `calculated_amount` (a price
+list or sale), the card, the product page and the bag show the original struck
+through in lime and the sale price beside it.
 
 ## Bag
 
 The `Bag` control in the top bar opens a drawer on the right; on phones it is a
 bottom sheet. Each line has the product photo and name (both link back to the
 product), a quantity stepper and the line total. The `−` stops at 1; the red
-trash button removes the whole line, whatever the quantity.
-The footer shows the subtotal and a disabled `Checkout` button, because the
-checkout is not connected. When the bag is empty, `Browse boards` closes it and
-returns to the catalogue.
+trash button removes the whole line, whatever the quantity. The number between
+the buttons is an input: type a quantity and press Enter or leave the field to
+set it. The `+` stops at the units in stock and the line then reads `Only N
+left`; adding the same product again never goes past that cap either. Holding
+`−` or `+` keeps stepping, and keyboard activation still moves one step per
+press.
+The footer shows the subtotal and a `Checkout` button that opens `?checkout=1`.
+The checkout screen repeats the summary and shows the contact, delivery and
+payment sections; payment is not connected and the order action stays disabled.
+When the bag is empty, `Browse boards` closes it and returns to the catalogue.
 
 Products are added from their own page, not from the card. The bag is
 **client-side only**: it does not create a Medusa cart. It is stored in
@@ -53,12 +91,24 @@ the control that opened it.
 
 ## Stock
 
-The add button shows `Sold out` when the Store API returns
-`inventory_quantity: 0` with `manage_inventory` enabled and no backorder. The
-default Medusa Store API does not expose inventory quantities, so with the
-current backend the field is absent and every published variant stays
-available. A real stock gate needs a store-level availability endpoint or a
-custom field; this app does not invent one.
+The catalogue request asks for the computed `+variants.inventory_quantity`. A
+variant is sold out when it manages inventory, does not allow backorder and has
+no quantity left; a `null` quantity (stock not managed) stays available. The
+same number caps the bag: a line never goes past the units on hand, and a
+variant that allows backorder has no cap. A card
+shows a **Sold out** badge when every variant is sold out. When the product also
+has `metadata.restock_status: "soon"`, the badge reads **Soon re-stock** in
+orange: it is still not purchasable and the add button stays disabled. The
+product page shows the same state on the add button. The seeded stock is 100 per
+inventory item, so the local catalogue stays available.
+
+When the product metadata has `new_arrival: true` and the board is not sold out,
+the card shows a lime **New arrival** badge. A stock state (sold out or restock)
+takes priority over it.
+
+When the product metadata has `last_units: true` and the board is not sold out,
+the card shows a yellow **Last units** badge. It takes priority over **New
+arrival**; a stock state takes priority over both.
 
 ## Photos
 

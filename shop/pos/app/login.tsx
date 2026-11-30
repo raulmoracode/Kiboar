@@ -1,58 +1,74 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
+import { AppBar } from "@/components/AppBar";
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
 import { Field } from "@/components/Field";
 import { Screen } from "@/components/Screen";
+import { MedusaAdminClient } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import { apiUrl } from "@/lib/config";
-import { colors, fonts, spacing } from "@/theme/tokens";
+import { colors, spacing, typography } from "@/theme/tokens";
 
 export default function Login() {
+  const router = useRouter();
+  const { ready, signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function submit() {
+    if (!email.trim() || !password) {
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const nextToken = await new MedusaAdminClient(apiUrl).login(email.trim(), password);
+      await signIn(nextToken);
+      router.replace("/");
+    } catch {
+      setError("Could not sign in.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <Screen>
-      <Text style={styles.eyebrow}>Staff access</Text>
-      <Text style={styles.title}>Sign in</Text>
-      <Text style={styles.body}>Backend: {apiUrl}</Text>
+      <AppBar />
 
-      <Card>
-        <Field
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry />
-      </Card>
+      {!ready ? (
+        <Text style={typography.body}>Loading…</Text>
+      ) : (
+        <View style={styles.form}>
+          <Field
+            autoCapitalize="none"
+            keyboardType="email-address"
+            label="Email"
+            onChangeText={setEmail}
+            value={email}
+          />
+          <Field label="Password" onChangeText={setPassword} secureTextEntry value={password} />
 
-      <Button label="Sign in" onPress={() => {}} disabled />
-      <Text style={styles.note}>
-        Scaffold: wire this form to `POST /auth/user/emailpass` and store the token in
-        expo-secure-store. The button stays disabled until that change.
-      </Text>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+
+          <Button
+            disabled={submitting || !email.trim() || password.length === 0}
+            label={submitting ? "Signing in…" : "Sign in"}
+            onPress={() => void submit()}
+          />
+        </View>
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  eyebrow: {
-    color: colors.faint,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.6,
-    textTransform: "uppercase",
-  },
-  title: { color: colors.text, fontFamily: fonts.sans, fontSize: 32, fontWeight: "500" },
-  body: { color: colors.muted, fontFamily: fonts.sans, fontSize: 13 },
-  note: {
-    color: colors.faint,
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: spacing.sm,
-  },
+  form: { gap: spacing.md, marginTop: spacing.lg },
+  error: { color: colors.danger, fontFamily: typography.body.fontFamily, fontSize: 13 },
 });

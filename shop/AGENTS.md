@@ -20,9 +20,19 @@ let anyone build the same board, so the shop never gates the design.
 
 - `medusa-config.ts` — database and CORS configuration, read from `.env`.
 - `src/api/` — custom API routes.
-- `src/admin/` — admin customizations, when they exist.
+- `src/scripts/` — CLI scripts; `seed.ts` configures the store identity, the
+  region and VAT, tax-inclusive prices, the sales channels, stock location,
+  shipping options, publishable keys, the product taxonomy and the Kiboar
+  boards.
+- `src/lib/catalog.ts` — reads the shared board catalogue, validates it and
+  flattens the sold entries into the product values the seed writes.
+- `src/admin/` — admin routes, widgets and custom fields (the Sales register and
+  the product keyboard-files field).
+- `src/workflows/hooks/` — workflow hooks; the product update hook persists the
+  keyboard-files and firmware fields into product metadata.
+- `pgadmin/servers.json` — the local pgAdmin connection to the compose database.
 - `storefront/` — the customer-facing Vite app, served under `/shop`.
-- `pos/` — the Expo/React Native POS scaffold; it is not part of `medusa build`
+- `pos/` — the Expo/React Native POS; it is not part of `medusa build`
   (the Medusa `tsconfig.json` excludes it) and has its own `shop-pos` CI workflow.
 - `.env.template` — the variables a local `.env` needs. Never commit `.env`.
 
@@ -35,17 +45,41 @@ let anyone build the same board, so the shop never gates the design.
   `react-router-dom`. Removing those entries breaks the admin.
 - **The build must not need a database.** `medusa build` is what CI runs; keep
   it that way. `dev`, `start` and `db:migrate` may require PostgreSQL.
-- **No catalogue in the repository yet.** Products, regions and prices are not
-  seeded from `src/`. A seed is a separate change with its own decision.
-- **The storefront bag is a demo.** It lives in browser memory, does not create
-  a Medusa cart and has no checkout. Do not document it as a working purchase
-  flow.
+- **The seed projects the board catalogue.** The single list of keyboards is
+  `packages/catalog/boards.json` (`@kiboar/catalog`). `src/lib/catalog.ts`
+  validates it and `src/scripts/seed.ts` turns every entry with a `shop` block
+  into a product; the taxonomy lives in `src/lib/catalog.ts` too. Products,
+  photos and the seed prices come from there; regions and the two sales
+  channels stay in the seed. Do not reintroduce hardcoded catalogues or photos
+  in the storefront or the POS. The seed must stay idempotent and must not run
+  during `medusa build`. Medusa owns live price and stock after the seed: change
+  those in the admin, not in the catalogue.
+- **The keyboard files and firmware are product data.** They live in
+  `metadata.keyboard_files_url` and `metadata.firmware_url`, are edited from the
+  product **Edit Product** form and are read by the storefront. The seed derives
+  `keyboard_files_url` from the catalogue's published design and preserves an
+  admin edit; the firmware field stays admin-owned. The firmware upload uses the
+  Medusa admin upload API and stores the local `/static/<id>` path; the
+  storefront resolves it against the Store API origin. Do not hardcode a board
+  URL or firmware file in the storefront. The local file provider writes to
+  `shop/static` (ignored by git); production needs object storage.
+- **The storefront bag is client-side.** It is stored in `localStorage` under a
+  versioned key and does not create a Medusa cart. The `Checkout` screen is a UI
+  shell: it shows the summary and the form sections but does not take payment or
+  place an order. Do not document it as a working purchase flow.
 - **The storefront is separate from `web`.** `shop/storefront` is its own Vite
   app; do not import `web/` or `software/` code into it. Both front ends share
-  `@kiboar/design`, `@kiboar/vite-config` and `@kiboar/tsconfig`, not screens.
-- **The POS is a staff surface.** `shop/pos` uses the Admin API, not the Store
-  API, and never carries a secret key. Its non-secret configuration uses
-  `EXPO_PUBLIC_*`; credentials are stored in the device keychain.
+  `@kiboar/design`, `@kiboar/vite-config`, `@kiboar/tsconfig` and
+  `@kiboar/links`, not screens.
+- **The POS is a staff surface.** `shop/pos` reads the catalogue from the Store
+  API with a publishable key scoped to the POS sales channel, and uses the Admin
+  API for the authenticated operations (login and checkout). It never carries a
+  secret key. Its non-secret configuration uses `EXPO_PUBLIC_*`; the staff
+  session token is stored in the device keychain, and the email and password are
+  never persisted.
+- **The POS palette is shared.** Import `kiboarColors` from
+  `@kiboar/design/tokens`; do not copy hex values into `shop/pos`. Only POS
+  spacing, typography and layout belong in the app's theme file.
 - **No secrets.** `.env` stays local; `.env.template` carries placeholders only.
 
 ## Commands
@@ -53,13 +87,16 @@ let anyone build the same board, so the shop never gates the design.
 ```bash
 cp shop/.env.template shop/.env       # once, then edit it
 pnpm --filter @kiboar/shop build
+pnpm --filter @kiboar/shop typecheck
 pnpm --filter @kiboar/shop dev        # needs PostgreSQL
 pnpm --filter @kiboar/shop db:migrate
+pnpm --filter @kiboar/shop seed       # needs PostgreSQL; idempotent
 
 cp shop/storefront/.env.template shop/storefront/.env.local
 pnpm --filter @kiboar/storefront dev        # http://localhost:3001
 pnpm --filter @kiboar/storefront build
 
+cp shop/pos/.env.template shop/pos/.env.local
 pnpm --filter @kiboar/pos start
 pnpm --filter @kiboar/pos web          # browser preview
 pnpm --filter @kiboar/pos typecheck

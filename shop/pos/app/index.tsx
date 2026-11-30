@@ -1,52 +1,40 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
+import { CartButton } from "@/components/CartButton";
 import { Screen } from "@/components/Screen";
-import { colors, fonts, spacing } from "@/theme/tokens";
+import { useAuth } from "@/lib/auth-context";
+import { useCart } from "@/lib/cart-context";
+import { apiUrl } from "@/lib/config";
+import { spacing } from "@/theme/tokens";
 
 export default function Home() {
   const router = useRouter();
+  const cart = useCart();
+  const { signOut } = useAuth();
 
   return (
     <Screen>
-      <Text style={styles.eyebrow}>Kiboar POS</Text>
-      <Text style={styles.title}>Counter</Text>
-      <Text style={styles.body}>
-        Mobile till for the shop. This scaffold wires the screens and the Admin API contract; the
-        Stripe QR is the next change.
-      </Text>
-
-      <Card>
-        <Text style={styles.cardTitle}>What is wired</Text>
-        <Text style={styles.cardBody}>
-          Theme tokens, cart state, typed Admin API client and the checkout contract. The catalogue
-          is demo data until the store has products.
-        </Text>
-      </Card>
+      <View style={styles.top}>
+        <CartButton count={cart.count} onPress={cart.openCart} />
+      </View>
 
       <View style={styles.actions}>
-        <Button label="Open catalogue" onPress={() => router.push("/catalogue")} />
-        <Button label="Orders" variant="ghost" onPress={() => router.push("/orders")} />
+        <Button label="Start sale" onPress={() => router.push("/catalogue")} />
+        <Button
+          label="Medusa admin"
+          variant="ghost"
+          onPress={() => void Linking.openURL(`${apiUrl}/app`)}
+        />
         <Button label="Settings" variant="ghost" onPress={() => router.push("/settings")} />
-        <Button label="Sign in" variant="ghost" onPress={() => router.push("/login")} />
+        <Button label="Sign out" variant="danger" onPress={() => void signOut()} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  eyebrow: {
-    color: colors.faint,
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.6,
-    textTransform: "uppercase",
-  },
-  title: { color: colors.text, fontFamily: fonts.sans, fontSize: 32, fontWeight: "500" },
-  body: { color: colors.muted, fontFamily: fonts.sans, fontSize: 14, lineHeight: 21 },
-  cardTitle: { color: colors.text, fontFamily: fonts.sans, fontSize: 14, fontWeight: "600" },
-  cardBody: { color: colors.muted, fontFamily: fonts.sans, fontSize: 13, lineHeight: 20 },
-  actions: { gap: spacing.sm, marginTop: spacing.md },
+  top: { alignItems: "flex-end" },
+  actions: { gap: spacing.md, marginTop: spacing.xl },
 });

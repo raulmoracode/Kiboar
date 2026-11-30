@@ -1,16 +1,6 @@
 import { docs, repository } from "@kiboar/links";
 
-export interface Product {
-  name: string;
-  href: string;
-  line: string;
-  /** Letter of "Kiboar" that opens the product. */
-  key: string;
-  /** True when the destination lives in this app and opens in the same tab. */
-  internal?: boolean;
-  /** True when the destination is not live yet; the link renders as unavailable. */
-  disabled?: boolean;
-}
+import type { Product } from "../types/product";
 
 export const products: readonly Product[] = [
   {
@@ -31,14 +21,14 @@ export const products: readonly Product[] = [
     name: "Studio",
     href: "/studio",
     line: "Flash and configure.",
-    key: "o",
+    key: "b",
     internal: true,
   },
   {
     name: "Shop",
     href: "/shop",
     line: "Buy one assembled.",
-    key: "b",
+    key: "o",
     // The storefront is not deployed and checkout is not connected.
     disabled: true,
   },

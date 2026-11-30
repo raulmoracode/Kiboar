@@ -2,11 +2,13 @@
 
 Kiboar is a keyboard brand: it designs and sells keyboards and publishes the
 library and the board definitions. This repository holds the official KiCad
-library, Kiboar Studio, the public site and the shop. This file covers
-contributions to the KiCad library in `library/`.
+library, Kiboar Studio, the public site and the shop. This file covers the
+repository-wide process and the KiCad library in `library/`; each product's
+`AGENTS.md` adds its own checks.
 
 Contributions arrive as a pull request against `main`, one logical change per
-branch, with an issue that says what and why.
+branch, with an issue that says what and why. By participating you agree to
+follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 The products share a pnpm workspace at the root, with shared packages under
 `packages/`, and are described in [`ARCHITECTURE.md`](ARCHITECTURE.md). Their agent instructions are
@@ -17,7 +19,15 @@ The products share a pnpm workspace at the root, with shared packages under
 ## Requirements
 
 - KiCad 10.0 or newer, for `kicad-cli`.
-- Python 3.9 or newer. The scripts use only the standard library.
+- Python 3.9 or newer. The scripts use only the standard library, except
+  `build_pcm.py --schema`, which needs the `jsonschema` package.
+
+## Dev container
+
+`.devcontainer/` describes an optional Linux environment with Node 22, pnpm,
+Rust 1.100, the Tauri build dependencies and Docker. It covers the JavaScript,
+Rust and shop checks; KiCad 10 and `kicad-cli` stay on the host. See
+[`.devcontainer/README.md`](.devcontainer/README.md).
 
 ## Adding a footprint
 
@@ -43,6 +53,19 @@ The products share a pnpm workspace at the root, with shared packages under
    `ki_fp_filters` entry that matches the linked footprint.
 4. Link a footprint that exists in this repository, by its exact nickname.
 5. `python3 library/tools/normalize_symbols.py --check` must report nothing.
+
+## Publishing a keyboard
+
+The single list of keyboards is
+[`packages/catalog/boards.json`](packages/catalog/boards.json). The full flow —
+hardware files, Studio definition, generated registry, catalogue entry, image and
+the checks — is in
+[`packages/catalog/README.md`](packages/catalog/README.md#publishing-a-keyboard).
+
+Do not add a board list to `web/` or to the shop seed: both read the catalogue.
+A new keyboard appears on `/keyboards` after the next web deploy, in the
+storefront and the POS after the next seed, and in Studio after the next
+release.
 
 ## Checks before a pull request
 
