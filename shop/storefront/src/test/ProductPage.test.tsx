@@ -10,7 +10,7 @@ vi.mock("../lib/api", async (importOriginal) => {
 });
 
 import { ProductPage } from "../components/ProductPage";
-import type { Product } from "../lib/api";
+import type { Product } from "../types/store";
 
 const url = "https://github.com/raulmoracode/Kiboar/tree/main/software/boards/kb60-hhkb";
 

@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Bag, type BagItem } from "../components/Bag";
+import { Bag } from "../components/Bag";
+import type { BagItem } from "../types/bag";
 
 afterEach(cleanup);
 

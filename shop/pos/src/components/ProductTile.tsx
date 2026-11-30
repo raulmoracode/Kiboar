@@ -1,7 +1,8 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { type CatalogueBadge, type CatalogueItem, imageUrl } from "@/lib/catalogue";
+import { imageUrl } from "@/lib/catalogue";
 import { formatMoney } from "@/lib/format";
 import { colors, radius, spacing, typography } from "@/theme/tokens";
+import type { CatalogueBadge, CatalogueItem } from "@/types/catalogue";
 
 const badges: Record<CatalogueBadge, { label: string; color: string; background: string }> = {
   "sold-out": { label: "Sold out", color: colors.danger, background: colors.dangerSoft },

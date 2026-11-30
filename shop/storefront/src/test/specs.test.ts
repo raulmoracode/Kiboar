@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Product } from "../lib/api";
 import { productSpecs, SPEC_FIELDS } from "../lib/specs";
+import type { Product } from "../types/store";
 
 const product = (metadata: Record<string, unknown> | null): Product => ({
   id: "prod_1",

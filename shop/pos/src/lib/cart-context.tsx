@@ -1,22 +1,10 @@
 import { createContext, type ReactNode, useContext, useState } from "react";
 
-import { type Buyer, EMPTY_BUYER } from "./buyer";
-import { addLine, type CartLine, cartCount, cartTotal, setQuantity, stepLine } from "./cart";
-
-interface CartContextValue {
-  lines: CartLine[];
-  isOpen: boolean;
-  openCart: () => void;
-  closeCart: () => void;
-  buyer: Buyer;
-  setBuyer: (patch: Partial<Buyer>) => void;
-  count: number;
-  total: number;
-  add: (line: Omit<CartLine, "quantity">) => void;
-  setQuantity: (id: string, quantity: number) => void;
-  step: (id: string, delta: number) => void;
-  clear: () => void;
-}
+import type { Buyer } from "../types/buyer";
+import type { CartLine } from "../types/cart";
+import type { CartContextValue } from "../types/context";
+import { EMPTY_BUYER } from "./buyer";
+import { addLine, cartCount, cartTotal, setQuantity, stepLine } from "./cart";
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 

@@ -5,9 +5,9 @@ import {
   isNewArrival,
   isRestockSoon,
   isVariantSoldOut,
-  type Product,
   productPrice,
 } from "../lib/api";
+import type { Product } from "../types/store";
 import { Price } from "./Price";
 
 export function productHref(handle: string): string {

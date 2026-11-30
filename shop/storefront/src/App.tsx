@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Bag, type BagItem } from "./components/Bag";
-import { Catalogue, type CatalogueState } from "./components/Catalogue";
+import { Bag } from "./components/Bag";
+import { Catalogue } from "./components/Catalogue";
 import { Checkout } from "./components/Checkout";
 import { Footer } from "./components/Footer";
 import { ProductPage } from "./components/ProductPage";
@@ -10,12 +10,12 @@ import {
   listProducts,
   listRegions,
   NotConfiguredError,
-  type Product,
-  type Region,
-  type Variant,
   variantPrice,
 } from "./lib/api";
 import { loadBag, saveBag } from "./lib/bag-storage";
+import type { BagItem } from "./types/bag";
+import type { CatalogueState } from "./types/catalogue";
+import type { Product, Region, Variant } from "./types/store";
 
 function handleFromUrl(): string | null {
   return new URLSearchParams(window.location.search).get("p");

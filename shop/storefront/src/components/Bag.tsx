@@ -1,22 +1,11 @@
 import { site } from "@kiboar/links";
 import { useEffect, useRef } from "react";
-import { formatPrice, imageUrl, type Price as PriceValue } from "../lib/api";
+import { formatPrice, imageUrl } from "../lib/api";
+import type { BagItem } from "../types/bag";
 import { Price } from "./Price";
 import { productHref } from "./ProductCard";
 import { QuantityButton } from "./QuantityButton";
 import { QuantityInput } from "./QuantityInput";
-
-export interface BagItem {
-  variantId: string;
-  title: string;
-  handle: string;
-  thumbnail: string | null;
-  variantTitle: string | null;
-  price: PriceValue;
-  quantity: number;
-  /** Units the shop can sell of this variant; `null` means no cap. */
-  limit: number | null;
-}
 
 function CloseIcon() {
   return (

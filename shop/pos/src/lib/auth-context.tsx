@@ -1,13 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 
+import type { AuthContextValue } from "../types/context";
 import { clearToken, loadToken, saveToken } from "./auth";
-
-interface AuthContextValue {
-  token: string | null;
-  ready: boolean;
-  signIn: (token: string) => Promise<void>;
-  signOut: () => Promise<void>;
-}
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 

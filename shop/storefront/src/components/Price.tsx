@@ -1,4 +1,5 @@
-import { formatPrice, type Price as PriceValue } from "../lib/api";
+import { formatPrice } from "../lib/api";
+import type { Price as PriceValue } from "../types/store";
 
 export function Price({ price, className = "" }: { price: PriceValue | null; className?: string }) {
   if (!price) {

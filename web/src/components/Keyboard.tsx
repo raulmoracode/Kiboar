@@ -1,11 +1,7 @@
 import { type MouseEvent, useEffect, useState } from "react";
 import { productForKey } from "../data/products";
 import { isPlainClick } from "../lib/plain-click";
-
-interface KeyDef {
-  w: number;
-  label?: string;
-}
+import type { Key, KeyDef } from "../types/keyboard";
 
 const ROWS: readonly (readonly KeyDef[])[] = [
   [
@@ -80,13 +76,6 @@ const ROWS: readonly (readonly KeyDef[])[] = [
     { w: 1.25 },
   ],
 ];
-
-interface Key {
-  x: number;
-  y: number;
-  w: number;
-  label?: string;
-}
 
 function layout(): Key[] {
   const keys: Key[] = [];

@@ -20,15 +20,14 @@ import {
 
 import {
   CATEGORY_TREE,
-  type CategorySeed,
   FIRMWARE_KEY,
   KEYBOARD_FILES_KEY,
   loadCatalogue,
   PRODUCT_TAGS,
   PRODUCT_TYPES,
-  type SeedProduct,
   toSeedProducts,
 } from "../lib/catalog";
+import type { CategorySeed, SeedProduct } from "../types/catalog";
 
 const STORE_NAME = "Kiboar";
 const ONLINE_CHANNEL = "Kiboar Online";

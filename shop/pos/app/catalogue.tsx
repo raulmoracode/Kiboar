@@ -7,8 +7,9 @@ import { CartButton } from "@/components/CartButton";
 import { ProductTile } from "@/components/ProductTile";
 import { Screen } from "@/components/Screen";
 import { useCart } from "@/lib/cart-context";
-import { type CatalogueItem, imageUrl, listCatalogue, NotConfiguredError } from "@/lib/catalogue";
+import { imageUrl, listCatalogue, NotConfiguredError } from "@/lib/catalogue";
 import { spacing, typography } from "@/theme/tokens";
+import type { CatalogueItem } from "@/types/catalogue";
 
 type State =
   | { status: "loading" }

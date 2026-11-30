@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   CATEGORY_TREE,
-  type CategorySeed,
   KEYBOARD_FILES_KEY,
   loadCatalogue,
   PRODUCT_TAGS,
   PRODUCT_TYPES,
   toSeedProducts,
 } from "../src/lib/catalog";
+import type { CategorySeed } from "../src/types/catalog";
 
 function categoryHandles(): Set<string> {
   const handles = new Set<string>();

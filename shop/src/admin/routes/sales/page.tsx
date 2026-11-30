@@ -2,7 +2,7 @@ import { defineRouteConfig } from "@medusajs/admin-sdk";
 import { Badge, Button, Container, Heading, Table, Text } from "@medusajs/ui";
 import { useEffect, useState } from "react";
 
-import type { SaleRow, SalesChannelKind, SalesPaymentMethod } from "../../../lib/sales";
+import type { SaleRow, SalesChannelKind, SalesPaymentMethod } from "../../../types/sales";
 import { sdk } from "../../lib/sdk";
 
 export const config = defineRouteConfig({ label: "Sales", rank: 60 });

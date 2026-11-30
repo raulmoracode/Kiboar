@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from "react";
-import type { SpecEntry } from "../lib/specs";
+import type { SpecEntry } from "../types/specs";
 
 function CloseIcon() {
   return (

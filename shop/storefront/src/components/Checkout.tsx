@@ -1,5 +1,5 @@
 import { formatPrice } from "../lib/api";
-import type { BagItem } from "./Bag";
+import type { BagItem } from "../types/bag";
 import { Price } from "./Price";
 
 function fieldClassName(): string {
