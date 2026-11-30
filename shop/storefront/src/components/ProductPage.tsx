@@ -8,11 +8,10 @@ import {
   isVariantSoldOut,
   keyboardFilesUrl,
   NotConfiguredError,
-  type Product,
-  type Variant,
   variantPrice,
 } from "../lib/api";
 import { productSpecs } from "../lib/specs";
+import type { Product, Variant } from "../types/store";
 import { DownloadFirmwareButton } from "./DownloadFirmwareButton";
 import { KeyboardFilesButton } from "./KeyboardFilesButton";
 import { Price } from "./Price";

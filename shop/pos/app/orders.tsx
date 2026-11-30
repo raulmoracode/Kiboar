@@ -6,11 +6,12 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Screen } from "@/components/Screen";
-import { MedusaAdminClient, type Sale, type SalesChannelKind } from "@/lib/api";
+import { MedusaAdminClient } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { apiUrl } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
 import { colors, fonts, spacing, typography } from "@/theme/tokens";
+import type { Sale, SalesChannelKind } from "@/types/sales";
 
 const CHANNEL_LABEL: Record<SalesChannelKind, string> = {
   online: "Online",

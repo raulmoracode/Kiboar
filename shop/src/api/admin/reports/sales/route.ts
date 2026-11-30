@@ -1,7 +1,8 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 
-import { type SalesOrderSource, toSaleRow } from "../../../../lib/sales";
+import { toSaleRow } from "../../../../lib/sales";
+import type { SalesOrderSource } from "../../../../types/sales";
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;

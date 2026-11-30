@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProductCard } from "../components/ProductCard";
-import type { Product, Variant } from "../lib/api";
+import type { Product, Variant } from "../types/store";
 
 const product: Product = {
   id: "prod_1",

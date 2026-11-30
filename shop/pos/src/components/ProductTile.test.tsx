@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
-import type { CatalogueItem } from "@/lib/catalogue";
+import type { CatalogueItem } from "@/types/catalogue";
 import { ProductTile } from "./ProductTile";
 
 const item: CatalogueItem = {

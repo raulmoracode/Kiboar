@@ -1,4 +1,4 @@
-import type { BagItem } from "../components/Bag";
+import type { BagItem } from "../types/bag";
 
 const STORAGE_KEY = "kiboar.bag.v1";
 

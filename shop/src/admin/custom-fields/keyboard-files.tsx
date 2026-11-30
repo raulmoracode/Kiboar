@@ -2,11 +2,8 @@ import { Button, Input, Text } from "@medusajs/ui";
 import { type ChangeEvent, useRef, useState } from "react";
 import { z } from "zod";
 
+import type { ProductWithMetadata } from "../../types/product";
 import { sdk } from "../lib/sdk";
-
-type ProductWithMetadata = {
-  metadata?: Record<string, unknown> | null;
-};
 
 type TextFieldProps = {
   value?: string;

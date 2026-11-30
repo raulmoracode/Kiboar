@@ -1,8 +1,4 @@
-export interface Buyer {
-  firstName: string;
-  lastName: string;
-  email: string;
-}
+import type { Buyer } from "../types/buyer";
 
 export const EMPTY_BUYER: Buyer = { firstName: "", lastName: "", email: "" };
 

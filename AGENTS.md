@@ -111,6 +111,10 @@ is it.
   `@kiboar/vite-config`). Share tokens, CSS, compiler and build configuration,
   and brand reference data such as the board catalogue; do not share a product's
   screens or its data layer. A package with one consumer stays in that product.
+- Domain types, API DTOs and view models shared by more than one module live in
+  `src/types/` inside their package. React props used by a single component stay
+  beside that component, and generated or schema-owned types stay with their
+  schema.
 - Shared versions live in the `catalog` block of `pnpm-workspace.yaml`. Use
   `"catalog:"` for React, TypeScript, Tailwind, Vite, Zod and their types instead of
   writing a new range. Medusa's own packages keep the version its template

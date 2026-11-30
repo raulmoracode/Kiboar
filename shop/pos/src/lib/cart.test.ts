@@ -1,4 +1,5 @@
-import { addLine, type CartLine, cartCount, cartTotal, setQuantity } from "./cart";
+import type { CartLine } from "../types/cart";
+import { addLine, cartCount, cartTotal, setQuantity } from "./cart";
 
 const coffee: Omit<CartLine, "quantity"> = {
   id: "kb60",

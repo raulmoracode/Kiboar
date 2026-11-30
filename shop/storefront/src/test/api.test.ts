@@ -7,10 +7,9 @@ import {
   isNewArrival,
   isRestockSoon,
   keyboardFilesUrl,
-  type Product,
-  type Variant,
   variantPrice,
 } from "../lib/api";
+import type { Product, Variant } from "../types/store";
 
 beforeEach(() => {
   vi.stubGlobal("navigator", { language: "en-US" });

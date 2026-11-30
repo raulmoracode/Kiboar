@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SpecsDialog } from "../components/SpecsDialog";
-import type { SpecEntry } from "../lib/specs";
+import type { SpecEntry } from "../types/specs";
 
 const specs: SpecEntry[] = [
   { key: "mcu", label: "MCU", value: "RP2040 Zero" },

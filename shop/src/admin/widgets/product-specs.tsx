@@ -3,15 +3,10 @@ import type { AdminProduct, DetailWidgetProps } from "@medusajs/framework/types"
 import { Button, Container, Heading, Input, Label, Text, toast } from "@medusajs/ui";
 import { type ChangeEvent, type FormEvent, useId, useState } from "react";
 
+import type { SpecErrors, SpecField, SpecValues } from "../../types/product";
 import { sdk } from "../lib/sdk";
 
 const MAX_LENGTH = 60;
-
-type SpecField = "mcu" | "case" | "keys" | "layout";
-
-type SpecValues = Record<SpecField, string>;
-
-type SpecErrors = Partial<Record<SpecField, string>>;
 
 const SPEC_LABELS: Record<SpecField, string> = {
   mcu: "MCU",

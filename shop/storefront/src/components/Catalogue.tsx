@@ -1,11 +1,6 @@
 import { home } from "@kiboar/links";
-import type { Product } from "../lib/api";
+import type { CatalogueState } from "../types/catalogue";
 import { ProductCard } from "./ProductCard";
-
-export type CatalogueState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; products: Product[]; count: number };
 
 export function Catalogue({
   state,

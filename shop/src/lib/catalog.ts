@@ -3,10 +3,24 @@ import path from "node:path";
 
 import { z } from "zod";
 
+import type {
+  Catalogue,
+  CatalogueKeyboard,
+  CategorySeed,
+  ProductTag,
+  ProductType,
+  SeedProduct,
+} from "../types/catalog";
+
 export const KEYBOARD_FILES_KEY = "keyboard_files_url";
 export const FIRMWARE_KEY = "firmware_url";
 
-export const PRODUCT_TYPES = ["Keyboard", "Macropad", "Numpad", "Encoder"] as const;
+export const PRODUCT_TYPES = [
+  "Keyboard",
+  "Macropad",
+  "Numpad",
+  "Encoder",
+] as const satisfies readonly ProductType[];
 
 export const PRODUCT_TAGS = [
   "60%",
@@ -22,14 +36,7 @@ export const PRODUCT_TAGS = [
   "Arrows",
   "Function row",
   "Media",
-] as const;
-
-export interface CategorySeed {
-  name: string;
-  handle: string;
-  rank: number;
-  children?: CategorySeed[];
-}
+] as const satisfies readonly ProductTag[];
 
 export const CATEGORY_TREE: CategorySeed[] = [
   {
@@ -53,21 +60,6 @@ export const CATEGORY_TREE: CategorySeed[] = [
     ],
   },
 ];
-
-/** A catalogue entry flattened into the values `createProductsWorkflow` needs. */
-export interface SeedProduct {
-  handle: string;
-  title: string;
-  description: string;
-  subtitle: string;
-  type: (typeof PRODUCT_TYPES)[number];
-  category: string;
-  tags: (typeof PRODUCT_TAGS)[number][];
-  metadata: Record<string, unknown>;
-  price: number;
-  currency: string;
-  image: string;
-}
 
 const catalogueSchema = z.object({
   schema: z.literal("kiboar.catalog/1"),
@@ -109,9 +101,7 @@ const catalogueSchema = z.object({
         .nullable(),
     }),
   ),
-});
-
-export type CatalogueKeyboard = z.infer<typeof catalogueSchema>["keyboards"][number];
+}) satisfies z.ZodType<Catalogue>;
 
 const CATEGORY_HANDLES = new Set<string>();
 for (const category of CATEGORY_TREE) {

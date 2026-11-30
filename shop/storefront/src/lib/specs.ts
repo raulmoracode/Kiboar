@@ -1,11 +1,5 @@
-import type { Product } from "./api";
-
-export type SpecKey = "mcu" | "case" | "keys" | "layout";
-
-export interface SpecField {
-  key: SpecKey;
-  label: string;
-}
+import type { SpecEntry, SpecField } from "../types/specs";
+import type { Product } from "../types/store";
 
 export const SPEC_FIELDS: readonly SpecField[] = [
   { key: "mcu", label: "MCU" },
@@ -13,12 +7,6 @@ export const SPEC_FIELDS: readonly SpecField[] = [
   { key: "keys", label: "Keys" },
   { key: "layout", label: "Layout" },
 ];
-
-export interface SpecEntry {
-  key: SpecKey;
-  label: string;
-  value: string;
-}
 
 function formatValue(value: unknown): string | null {
   if (typeof value === "string") {

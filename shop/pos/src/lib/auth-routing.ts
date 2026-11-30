@@ -1,4 +1,4 @@
-export type AuthRedirect = "login" | "home" | null;
+import type { AuthRedirect } from "../types/auth";
 
 /**
  * Decides where the POS should send the cashier. The app asks for the staff

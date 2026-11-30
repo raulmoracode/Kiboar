@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { BagItem } from "../components/Bag";
 import { Checkout } from "../components/Checkout";
+import type { BagItem } from "../types/bag";
 
 const item: BagItem = {
   variantId: "var_1",

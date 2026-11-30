@@ -7,13 +7,14 @@ import { Button } from "@/components/Button";
 import { Field } from "@/components/Field";
 import { QrCode } from "@/components/QrCode";
 import { Screen } from "@/components/Screen";
-import { type CashSale, MedusaAdminClient } from "@/lib/api";
+import { MedusaAdminClient } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { isValidBuyer } from "@/lib/buyer";
 import { useCart } from "@/lib/cart-context";
 import { apiUrl } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
 import { colors, fonts, spacing, typography } from "@/theme/tokens";
+import type { CashSale } from "@/types/sales";
 
 type Method = "qr" | "cash";
 
