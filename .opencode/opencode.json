@@ -1,4 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "@auron-labs/opencode-codebase-memory@0.4.0",
+      "options": {}
+    }
+  ],
   "skills": ["https://raulmoracode.github.io/raulmoracode-skills/"]
 }
