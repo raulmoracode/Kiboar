@@ -38,7 +38,7 @@
     "@types/jest": "^30.0.0",
     "@types/react": "catalog:",
     "jest": "^30.0.0",
-    "jest-expo": "~58.0.15",
+    "jest-expo": "~58.0.16",
     "test-renderer": "^1.3.1",
     "typescript": "catalog:"
   }
