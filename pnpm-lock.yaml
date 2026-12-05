@@ -383,8 +383,8 @@ importers:
         specifier: 2.23.0
         version: 2.23.0
       '@medusajs/caching':
-        specifier: 2.23.0
-        version: 2.23.0(@medusajs/framework@2.23.0(@medusajs/cli@2.23.0(@types/node@22.20.5)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7))(awilix@13.0.7)
+        specifier: 2.23.1
+        version: 2.23.1(@medusajs/framework@2.23.0(@medusajs/cli@2.23.0(@types/node@22.20.5)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7))(awilix@13.0.7)
       '@medusajs/cli':
         specifier: 2.23.0
         version: 2.23.0(@types/node@22.20.5)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -3108,6 +3108,12 @@ packages:
     resolution: {integrity: sha512-h0m6gJm19A0xHl/7on2xuIh44FzBUvyDnSo28GEDK9io/g5MDeB/mb/s3dnrB8VvKmBArXCLvPtzLSttA/uFMg==}
     peerDependencies:
       '@medusajs/framework': 2.23.0
+      awilix: ^13.0.5
+
+  '@medusajs/caching@2.23.1':
+    resolution: {integrity: sha512-kHm9p9L0EfgzrOc3JymmKI72DS3ZioSnCseFsGq6zc3t9aMqk/Sj+xFUDllioiDd+jiomRSDGJZIaQ4YjzHcnA==}
+    peerDependencies:
+      '@medusajs/framework': 2.23.1
       awilix: ^13.0.5
 
   '@medusajs/cart@2.23.0':
@@ -14340,6 +14346,14 @@ snapshots:
       - supports-color
 
   '@medusajs/caching@2.23.0(@medusajs/framework@2.23.0(@medusajs/cli@2.23.0(@types/node@22.20.5)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7))(awilix@13.0.7)':
+    dependencies:
+      '@medusajs/framework': 2.23.0(@medusajs/cli@2.23.0(@types/node@22.20.5)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7)
+      awilix: 13.0.7
+      fast-json-stable-stringify: 2.1.0
+      node-cache: 5.1.2
+      xxhash-wasm: 1.1.0
+
+  '@medusajs/caching@2.23.1(@medusajs/framework@2.23.0(@medusajs/cli@2.23.0(@types/node@22.20.5)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7))(awilix@13.0.7)':
     dependencies:
       '@medusajs/framework': 2.23.0(@medusajs/cli@2.23.0(@types/node@22.20.5)(@typescript/typescript6@6.0.2)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(zod@4.6.7)
       awilix: 13.0.7
