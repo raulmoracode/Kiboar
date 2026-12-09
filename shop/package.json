@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
-    "@swc/core": "^1.7.28",
+    "@swc/core": "^1.16.30",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
