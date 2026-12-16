@@ -11,4 +11,4 @@ sha2 = "0.11"
 thiserror = "2"
 
 [dev-dependencies]
-minisign = "0.10"
+minisign = "0.11"
