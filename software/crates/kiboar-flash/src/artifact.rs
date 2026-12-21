@@ -31,7 +31,7 @@ pub fn verify_artifact(
 mod tests {
     use std::io::Cursor;
 
-    use minisign::{sign, KeyPair};
+    use minisign::{sign, KeyAlgorithm, KeyPair};
 
     use crate::{
         sha256_hex, Uf2Error, BLOCK_SIZE, DATA_SIZE, FLAG_FAMILY_ID_PRESENT, MAGIC_END,
@@ -56,7 +56,8 @@ mod tests {
     fn signed() -> (Vec<u8>, String, String, String) {
         let bytes = artefact();
         let digest = sha256_hex(&bytes);
-        let KeyPair { pk, sk } = KeyPair::generate_unencrypted_keypair().unwrap();
+        let KeyPair { pk, sk } =
+            KeyPair::generate_unencrypted_keypair(KeyAlgorithm::Ed25519).unwrap();
         let public_key = pk.to_box().unwrap().to_string();
         let signature = sign(None, &sk, Cursor::new(&bytes), Some("test"), None)
             .unwrap()
