@@ -12,6 +12,13 @@ packages:
 # Writing the value enables strict enforcement; see CONTRIBUTING.md.
 minimumReleaseAge: 1440
 
+# Patched releases for advisories in transitive dependencies the workspace
+# does not control: cross-spawn (Expo/React Native tooling) and dompurify
+# (pinned by @medusajs/cloud).
+overrides:
+  cross-spawn: 7.1.2
+  dompurify: 3.5.2
+
 allowBuilds:
   "@medusajs/telemetry": false
   "@parcel/watcher": true
