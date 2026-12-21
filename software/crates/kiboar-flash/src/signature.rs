@@ -38,12 +38,15 @@ pub enum SignatureError {
 mod tests {
     use std::io::Cursor;
 
-    use minisign::{sign, KeyPair};
+    use minisign::{sign, KeyAlgorithm, KeyPair};
 
     use super::*;
 
     fn signed(data: &[u8]) -> (String, String) {
-        let KeyPair { pk, sk } = KeyPair::generate_unencrypted_keypair().unwrap();
+        // minisign-verify 0.3 verifies Ed25519 signatures only; minisign 0.11
+        // defaults to SLH-DSA.
+        let KeyPair { pk, sk } =
+            KeyPair::generate_unencrypted_keypair(KeyAlgorithm::Ed25519).unwrap();
         let public_key = pk.to_box().unwrap().to_string();
         let signature = sign(None, &sk, Cursor::new(data), Some("test"), None)
             .unwrap()
